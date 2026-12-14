@@ -1,0 +1,733 @@
+{
+ "cases": [
+  {
+   "in": {
+    "now": 1795391999999,
+    "preview": false
+   },
+   "out": {
+    "week": null
+   }
+  },
+  {
+   "in": {
+    "now": 1795391999999,
+    "preview": true
+   },
+   "out": {
+    "week": 0,
+    "id": "w0",
+    "seed": 301794027,
+    "start": 1795392000000,
+    "end": 1795996800000,
+    "environment": "vacuum",
+    "modifier": "implosion",
+    "timeLeft": 604800001
+   }
+  },
+  {
+   "in": {
+    "now": 1795392000000,
+    "preview": false
+   },
+   "out": {
+    "week": 0,
+    "id": "w0",
+    "seed": 301794027,
+    "start": 1795392000000,
+    "end": 1795996800000,
+    "environment": "vacuum",
+    "modifier": "implosion",
+    "timeLeft": 604800000
+   }
+  },
+  {
+   "in": {
+    "now": 1795996799999,
+    "preview": false
+   },
+   "out": {
+    "week": 0,
+    "id": "w0",
+    "seed": 301794027,
+    "start": 1795392000000,
+    "end": 1795996800000,
+    "environment": "vacuum",
+    "modifier": "implosion",
+    "timeLeft": 1
+   }
+  },
+  {
+   "in": {
+    "now": 1795996800000,
+    "preview": false
+   },
+   "out": {
+    "week": 1,
+    "id": "w1",
+    "seed": 992653278,
+    "start": 1795996800000,
+    "end": 1796601600000,
+    "environment": "air",
+    "modifier": "gravityWell",
+    "timeLeft": 604800000
+   }
+  },
+  {
+   "in": {
+    "now": 5249158216000,
+    "preview": false
+   },
+   "out": {
+    "week": 5710,
+    "id": "w5710",
+    "seed": 1959991355,
+    "start": 5248800000000,
+    "end": 5249404800000,
+    "environment": "water",
+    "modifier": "implosion",
+    "timeLeft": 246584000
+   }
+  },
+  {
+   "in": {
+    "now": 3582497472000,
+    "preview": false
+   },
+   "out": {
+    "week": 2954,
+    "id": "w2954",
+    "seed": 1806365651,
+    "start": 3581971200000,
+    "end": 3582576000000,
+    "environment": "water",
+    "modifier": "chainSpark",
+    "timeLeft": 78528000
+   }
+  },
+  {
+   "in": {
+    "now": 10242601200000,
+    "preview": false
+   },
+   "out": {
+    "week": 13966,
+    "id": "w13966",
+    "seed": 404435279,
+    "start": 10242028800000,
+    "end": 10242633600000,
+    "environment": "water",
+    "modifier": "gravityWell",
+    "timeLeft": 32400000
+   }
+  },
+  {
+   "in": {
+    "now": 3780264264000,
+    "preview": false
+   },
+   "out": {
+    "week": 3281,
+    "id": "w3281",
+    "seed": 555804199,
+    "start": 3779740800000,
+    "end": 3780345600000,
+    "environment": "air",
+    "modifier": "gravityWell",
+    "timeLeft": 81336000
+   }
+  },
+  {
+   "in": {
+    "now": 6001854888000,
+    "preview": false
+   },
+   "out": {
+    "week": 6955,
+    "id": "w6955",
+    "seed": 879847843,
+    "start": 6001776000000,
+    "end": 6002380800000,
+    "environment": "plasma",
+    "modifier": "implosion",
+    "timeLeft": 525912000
+   }
+  },
+  {
+   "in": {
+    "now": 3753740528000,
+    "preview": false
+   },
+   "out": {
+    "week": 3238,
+    "id": "w3238",
+    "seed": 1532869286,
+    "start": 3753734400000,
+    "end": 3754339200000,
+    "environment": "water",
+    "modifier": "magnet",
+    "timeLeft": 598672000
+   }
+  },
+  {
+   "in": {
+    "now": 5289613232000,
+    "preview": false
+   },
+   "out": {
+    "week": 5777,
+    "id": "w5777",
+    "seed": 1312791460,
+    "start": 5289321600000,
+    "end": 5289926400000,
+    "environment": "air",
+    "modifier": "pressure",
+    "timeLeft": 313168000
+   }
+  },
+  {
+   "in": {
+    "now": 1805958360000,
+    "preview": false
+   },
+   "out": {
+    "week": 17,
+    "id": "w17",
+    "seed": 638308238,
+    "start": 1805673600000,
+    "end": 1806278400000,
+    "environment": "air",
+    "modifier": "pressure",
+    "timeLeft": 320040000
+   }
+  },
+  {
+   "in": {
+    "now": 2191037192000,
+    "preview": false
+   },
+   "out": {
+    "week": 654,
+    "id": "w654",
+    "seed": 1402575792,
+    "start": 2190931200000,
+    "end": 2191536000000,
+    "environment": "water",
+    "modifier": "chainSpark",
+    "timeLeft": 498808000
+   }
+  },
+  {
+   "in": {
+    "now": 2859799840000,
+    "preview": false
+   },
+   "out": {
+    "week": 1759,
+    "id": "w1759",
+    "seed": 820805959,
+    "start": 2859235200000,
+    "end": 2859840000000,
+    "environment": "plasma",
+    "modifier": "chainSpark",
+    "timeLeft": 40160000
+   }
+  },
+  {
+   "in": {
+    "now": 7839061616000,
+    "preview": false
+   },
+   "out": {
+    "week": 9992,
+    "id": "w9992",
+    "seed": 571853427,
+    "start": 7838553600000,
+    "end": 7839158400000,
+    "environment": "vacuum",
+    "modifier": "pressure",
+    "timeLeft": 96784000
+   }
+  },
+  {
+   "in": {
+    "now": 7335385704000,
+    "preview": false
+   },
+   "out": {
+    "week": 9160,
+    "id": "w9160",
+    "seed": 422785761,
+    "start": 7335360000000,
+    "end": 7335964800000,
+    "environment": "vacuum",
+    "modifier": "implosion",
+    "timeLeft": 579096000
+   }
+  },
+  {
+   "in": {
+    "now": 2943346792000,
+    "preview": false
+   },
+   "out": {
+    "week": 1898,
+    "id": "w1898",
+    "seed": 646741196,
+    "start": 2943302400000,
+    "end": 2943907200000,
+    "environment": "water",
+    "modifier": "magnet",
+    "timeLeft": 560408000
+   }
+  },
+  {
+   "in": {
+    "now": 2225862480000,
+    "preview": false
+   },
+   "out": {
+    "week": 711,
+    "id": "w711",
+    "seed": 1766271892,
+    "start": 2225404800000,
+    "end": 2226009600000,
+    "environment": "plasma",
+    "modifier": "gravityWell",
+    "timeLeft": 147120000
+   }
+  },
+  {
+   "in": {
+    "now": 8305585456000,
+    "preview": false
+   },
+   "out": {
+    "week": 10764,
+    "id": "w10764",
+    "seed": 697315986,
+    "start": 8305459200000,
+    "end": 8306064000000,
+    "environment": "vacuum",
+    "modifier": "chainSpark",
+    "timeLeft": 478544000
+   }
+  },
+  {
+   "in": {
+    "now": 2754189816000,
+    "preview": false
+   },
+   "out": {
+    "week": 1585,
+    "id": "w1585",
+    "seed": 769346883,
+    "start": 2754000000000,
+    "end": 2754604800000,
+    "environment": "air",
+    "modifier": "implosion",
+    "timeLeft": 414984000
+   }
+  },
+  {
+   "in": {
+    "now": 5879400904000,
+    "preview": false
+   },
+   "out": {
+    "week": 6752,
+    "id": "w6752",
+    "seed": 1485159359,
+    "start": 5879001600000,
+    "end": 5879606400000,
+    "environment": "vacuum",
+    "modifier": "pressure",
+    "timeLeft": 205496000
+   }
+  },
+  {
+   "in": {
+    "now": 2285301632000,
+    "preview": false
+   },
+   "out": {
+    "week": 810,
+    "id": "w810",
+    "seed": 2027235167,
+    "start": 2285280000000,
+    "end": 2285884800000,
+    "environment": "water",
+    "modifier": "implosion",
+    "timeLeft": 583168000
+   }
+  },
+  {
+   "in": {
+    "now": 8015305712000,
+    "preview": false
+   },
+   "out": {
+    "week": 10284,
+    "id": "w10284",
+    "seed": 1008555105,
+    "start": 8015155200000,
+    "end": 8015760000000,
+    "environment": "vacuum",
+    "modifier": "chainSpark",
+    "timeLeft": 454288000
+   }
+  },
+  {
+   "in": {
+    "now": 4288183176000,
+    "preview": false
+   },
+   "out": {
+    "week": 4121,
+    "id": "w4121",
+    "seed": 568086931,
+    "start": 4287772800000,
+    "end": 4288377600000,
+    "environment": "air",
+    "modifier": "gravityWell",
+    "timeLeft": 194424000
+   }
+  },
+  {
+   "in": {
+    "now": 6072825640000,
+    "preview": false
+   },
+   "out": {
+    "week": 7072,
+    "id": "w7072",
+    "seed": 1734856421,
+    "start": 6072537600000,
+    "end": 6073142400000,
+    "environment": "vacuum",
+    "modifier": "pressure",
+    "timeLeft": 316760000
+   }
+  },
+  {
+   "in": {
+    "now": 2630008240000,
+    "preview": false
+   },
+   "out": {
+    "week": 1379,
+    "id": "w1379",
+    "seed": 1076554129,
+    "start": 2629411200000,
+    "end": 2630016000000,
+    "environment": "plasma",
+    "modifier": "chainSpark",
+    "timeLeft": 7760000
+   }
+  },
+  {
+   "in": {
+    "now": 5985378992000,
+    "preview": false
+   },
+   "out": {
+    "week": 6927,
+    "id": "w6927",
+    "seed": 1824030244,
+    "start": 5984841600000,
+    "end": 5985446400000,
+    "environment": "plasma",
+    "modifier": "pressure",
+    "timeLeft": 67408000
+   }
+  },
+  {
+   "in": {
+    "now": 6588202776000,
+    "preview": false
+   },
+   "out": {
+    "week": 7924,
+    "id": "w7924",
+    "seed": 640354546,
+    "start": 6587827200000,
+    "end": 6588432000000,
+    "environment": "vacuum",
+    "modifier": "chainSpark",
+    "timeLeft": 229224000
+   }
+  },
+  {
+   "in": {
+    "now": 3935547528000,
+    "preview": false
+   },
+   "out": {
+    "week": 3538,
+    "id": "w3538",
+    "seed": 1665912888,
+    "start": 3935174400000,
+    "end": 3935779200000,
+    "environment": "water",
+    "modifier": "magnet",
+    "timeLeft": 231672000
+   }
+  },
+  {
+   "in": {
+    "now": 3671335392000,
+    "preview": false
+   },
+   "out": {
+    "week": 3101,
+    "id": "w3101",
+    "seed": 1001882940,
+    "start": 3670876800000,
+    "end": 3671481600000,
+    "environment": "air",
+    "modifier": "gravityWell",
+    "timeLeft": 146208000
+   }
+  },
+  {
+   "in": {
+    "now": 9325871472000,
+    "preview": false
+   },
+   "out": {
+    "week": 12451,
+    "id": "w12451",
+    "seed": 1588250489,
+    "start": 9325756800000,
+    "end": 9326361600000,
+    "environment": "plasma",
+    "modifier": "gravityWell",
+    "timeLeft": 490128000
+   }
+  },
+  {
+   "in": {
+    "now": 3013764264000,
+    "preview": false
+   },
+   "out": {
+    "week": 2014,
+    "id": "w2014",
+    "seed": 456314252,
+    "start": 3013459200000,
+    "end": 3014064000000,
+    "environment": "water",
+    "modifier": "chainSpark",
+    "timeLeft": 299736000
+   }
+  },
+  {
+   "in": {
+    "now": 3439408616000,
+    "preview": false
+   },
+   "out": {
+    "week": 2718,
+    "id": "w2718",
+    "seed": 129229314,
+    "start": 3439238400000,
+    "end": 3439843200000,
+    "environment": "water",
+    "modifier": "magnet",
+    "timeLeft": 434584000
+   }
+  },
+  {
+   "in": {
+    "now": 3469204496000,
+    "preview": false
+   },
+   "out": {
+    "week": 2767,
+    "id": "w2767",
+    "seed": 1035022988,
+    "start": 3468873600000,
+    "end": 3469478400000,
+    "environment": "plasma",
+    "modifier": "pressure",
+    "timeLeft": 273904000
+   }
+  },
+  {
+   "in": {
+    "now": 7134410800000,
+    "preview": false
+   },
+   "out": {
+    "week": 8827,
+    "id": "w8827",
+    "seed": 1781354178,
+    "start": 7133961600000,
+    "end": 7134566400000,
+    "environment": "plasma",
+    "modifier": "pressure",
+    "timeLeft": 155600000
+   }
+  },
+  {
+   "in": {
+    "now": 4306103352000,
+    "preview": false
+   },
+   "out": {
+    "week": 4151,
+    "id": "w4151",
+    "seed": 221786488,
+    "start": 4305916800000,
+    "end": 4306521600000,
+    "environment": "plasma",
+    "modifier": "gravityWell",
+    "timeLeft": 418248000
+   }
+  },
+  {
+   "in": {
+    "now": 4969072456000,
+    "preview": false
+   },
+   "out": {
+    "week": 5247,
+    "id": "w5247",
+    "seed": 1859890781,
+    "start": 4968777600000,
+    "end": 4969382400000,
+    "environment": "plasma",
+    "modifier": "pressure",
+    "timeLeft": 309944000
+   }
+  },
+  {
+   "in": {
+    "now": 2614275136000,
+    "preview": false
+   },
+   "out": {
+    "week": 1353,
+    "id": "w1353",
+    "seed": 767349105,
+    "start": 2613686400000,
+    "end": 2614291200000,
+    "environment": "air",
+    "modifier": "magnet",
+    "timeLeft": 16064000
+   }
+  },
+  {
+   "in": {
+    "now": 2372896496000,
+    "preview": false
+   },
+   "out": {
+    "week": 954,
+    "id": "w954",
+    "seed": 1284365468,
+    "start": 2372371200000,
+    "end": 2372976000000,
+    "environment": "water",
+    "modifier": "chainSpark",
+    "timeLeft": 79504000
+   }
+  },
+  {
+   "in": {
+    "now": 4110996936000,
+    "preview": false
+   },
+   "out": {
+    "week": 3828,
+    "id": "w3828",
+    "seed": 1589268629,
+    "start": 4110566400000,
+    "end": 4111171200000,
+    "environment": "vacuum",
+    "modifier": "magnet",
+    "timeLeft": 174264000
+   }
+  },
+  {
+   "in": {
+    "now": 5691122856000,
+    "preview": false
+   },
+   "out": {
+    "week": 6441,
+    "id": "w6441",
+    "seed": 265621896,
+    "start": 5690908800000,
+    "end": 5691513600000,
+    "environment": "air",
+    "modifier": "gravityWell",
+    "timeLeft": 390744000
+   }
+  },
+  {
+   "in": {
+    "now": 2130793072000,
+    "preview": false
+   },
+   "out": {
+    "week": 554,
+    "id": "w554",
+    "seed": 1079151615,
+    "start": 2130451200000,
+    "end": 2131056000000,
+    "environment": "water",
+    "modifier": "chainSpark",
+    "timeLeft": 262928000
+   }
+  },
+  {
+   "in": {
+    "now": 7236988336000,
+    "preview": false
+   },
+   "out": {
+    "week": 8997,
+    "id": "w8997",
+    "seed": 1198457917,
+    "start": 7236777600000,
+    "end": 7237382400000,
+    "environment": "air",
+    "modifier": "pressure",
+    "timeLeft": 394064000
+   }
+  },
+  {
+   "in": {
+    "now": 7315480920000,
+    "preview": false
+   },
+   "out": {
+    "week": 9127,
+    "id": "w9127",
+    "seed": 531661878,
+    "start": 7315401600000,
+    "end": 7316006400000,
+    "environment": "plasma",
+    "modifier": "pressure",
+    "timeLeft": 525480000
+   }
+  },
+  {
+   "in": {
+    "now": 4819392000000,
+    "preview": false
+   },
+   "out": {
+    "week": 5000,
+    "id": "w5000",
+    "seed": 696849101,
+    "start": 4819392000000,
+    "end": 4819996800000,
+    "environment": "vacuum",
+    "modifier": "implosion",
+    "timeLeft": 604800000
+   }
+  }
+ ]
+}

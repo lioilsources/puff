@@ -6,15 +6,23 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { AchievementRules, ACHIEVEMENTS, emptyProgress, type RunRecord } from '../src/rules/achievements';
 import { computeBlast } from '../src/rules/blast';
 import { Charge, PuffEnergyCurve } from '../src/rules/energy';
 import { FractureRules } from '../src/rules/fracture';
 import { heatAt, heatLerp, tierOf } from '../src/rules/heat';
+import { Jukebox, TRACKS } from '../src/rules/jukebox';
+import { chainOrder, GravityWell, MODIFIERS } from '../src/rules/modifier';
 import { gameRandom } from '../src/rules/random';
+import { WaterRipples } from '../src/rules/ripples';
 import { ScoreModel } from '../src/rules/score';
+import { RemoteConfig } from '../src/rules/season';
 import { area, polygonCentroid, ShapeFactory, vertices, type ShapeSpec } from '../src/rules/shapes';
 import { blastImpulseScale, blastRadiusScale, tuning as T } from '../src/rules/tuning';
+import { PALETTES } from '../src/ui/generated/palette';
+import type { EnvironmentKind } from '../src/rules/tuning';
 import { vec, type Vec } from '../src/rules/vec';
+import { WeeklyChallenge } from '../src/rules/weekly';
 
 type Case = { in: unknown; out: unknown };
 type P = [number, number];
@@ -67,6 +75,53 @@ const REPLAY: Record<string, (input: never) => unknown> = {
       else s.update(o);
       return [s.score, s.combo, s.bestCombo, s.bodiesDisplaced, s.fractures, s.multiplier, s.comboRemaining];
     });
+  },
+  'modifier.json': (i: { kind: 'well'; position: P; strength: number; radius: number; duration: number; steps: [number, P][] } | { kind: 'chain'; origin: P; points: P[]; count: number } | { kind: 'specs' }) => {
+    if (i.kind === 'specs') return MODIFIERS;
+    if (i.kind === 'chain') return chainOrder(v(i.origin), i.points.map(v), i.count);
+    const w = new GravityWell(v(i.position), i.strength, i.radius, i.duration);
+    return i.steps.map(([dt, body]) => {
+      w.age += dt;
+      return [p(w.accelerationAt(v(body))), w.life, w.expired];
+    });
+  },
+  'ripples.json': (ops: (number | ['add', P, number])[]) => {
+    const w = new WaterRipples();
+    return ops.map((o) => {
+      if (Array.isArray(o)) w.add(v(o[1]), o[2]);
+      else w.update(o);
+      return w.active.map((x) => [p(x.position), x.strength, x.age, x.radius, x.fade, x.finished]);
+    });
+  },
+  'weekly.json': (i: { now: number; preview: boolean }) => {
+    const w = WeeklyChallenge.at(i.now, i.preview);
+    if (w === null) return { week: null };
+    return { week: w.week, id: w.id, seed: w.seed, start: w.start, end: w.end, environment: w.environment, modifier: w.modifier, timeLeft: w.timeLeft(i.now) };
+  },
+  'jukebox.json': (i: 'tracks' | { seed: number; envs: EnvironmentKind[] }) => {
+    if (i === 'tracks') return TRACKS;
+    const j = new Jukebox(gameRandom(i.seed));
+    return i.envs.map((e) => j.pickFor(e).id);
+  },
+  'achievements.json': (i: 'perfect' | 'ids' | RunRecord[]) => {
+    if (i === 'ids') return ACHIEVEMENTS;
+    if (i === 'perfect') return ([[0.94, false], [0.95, false], [1, false], [1, true]] as const).map(([e, o]) => AchievementRules.isPerfect(e, o));
+    const rules = new AchievementRules(T.comboStep, 6);
+    const progress = emptyProgress();
+    const unlocked = i.map((run) => rules.record(run, progress));
+    return { unlocked, runs: progress.runs, all: progress.unlocked };
+  },
+  'season.json': (i: { body: string; dates: number[] }) => {
+    const c = RemoteConfig.parse(i.body);
+    const hex = (n: number): string => n.toString(16);
+    return {
+      weekly: c.weekly,
+      seasons: c.seasons.length,
+      at: i.dates.map((d) => c.palettesAt(d).map((pal) => {
+        const colors = pal.colors ?? PALETTES[pal.name.toLowerCase() as keyof typeof PALETTES];
+        return { name: pal.name, colors: [colors.bg, colors.bgAlt, colors.primary, colors.secondary, colors.accent, colors.hazard, colors.glow].map(hex).join(' ') };
+      })),
+    };
   },
   'shapes.json': (i: { seed: number; minSize: number; maxSize: number; metalChance: number | null }) => {
     const f = new ShapeFactory(gameRandom(i.seed), T.breakThreshold, T.metalChance);

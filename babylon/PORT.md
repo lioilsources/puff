@@ -3,7 +3,7 @@
 Webový klient Puffu v TypeScriptu nad Babylon.js a planck.js. Zdroj pravdy je Flutter appka v kořeni repa
 (simulace v `lib/game/sim/`, konstanty v `lib/game/tuning.dart`). Plán: `DevConventions/Prompts/06-PLAN-babylon-web.md`
 (vlna 2, řádek Puff), kostra ze šablony `DevConventions/templates/babylon`, vzor: Kačeny (`Kaceny/babylon`).
-Stav: **F0 (audit a spike)**. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
+Stav: **F1 (pravidla)**: všechny čisté moduly `lib/game/sim/` mají TS port a zlaté vektory. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
 zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá hra s odkazy na App Store a Google Play.
 
 ## Úrovně parity
@@ -35,15 +35,15 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 | `sim/heat.dart` | 58 | `heat.ts` | P1 | F0, vektory |
 | `sim/shapes.dart` | 178 | `shapes.ts` | P1 | F0, vektory včetně `ShapeFactory` se seedem |
 | `sim/fracture.dart` | 165 | `fracture.ts` | P1 | F0, vektory (i úlomky úlomků a hloubka 3) |
-| `sim/environment.dart` | 102 | `tuning.ts` (`environments` v dumpu) | P0 | F0 data; vítr F2 |
+| `sim/environment.dart` | 102 | `tuning.ts` (`environments` v dumpu) | P0 | F0 data; vítr F2 (fyzika) |
 | `sim/seeded_random.dart` | 27 | `random.ts` (`gameRandom(seed)` = Dart `LcgRandom`) | — | F0 |
-| `sim/modifier.dart` | 132 | `rules/modifier.ts` | P0 | F1 (tlak, imploze, magnet, studna, řetěz, plazma) |
-| `sim/achievements.dart` | 144 | `rules/achievements.ts` | P0 | F3 (jen místně) |
-| `sim/season.dart` | 196 | `rules/season.ts` | P0 | F3 (sezónní palety) |
-| `sim/weekly.dart` | 64 | `rules/weekly.ts` | P0 | F3 (týdenní výzva = seed) |
-| `sim/jukebox.dart` | 63 | `rules/jukebox.ts` | P0 | F3 |
-| `sim/ripples.dart` | 60 | `rules/ripples.ts` | P1 | F2 (voda) |
-| `sim/explosion_event.dart`, `fx_event.dart` | 70 | typy událostí v `game/` | — | F2 |
+| `sim/modifier.dart` | 132 | `modifier.ts` | P1 | F1, vektory (spec, gravitační studna, pořadí řetězu); síly v F2 |
+| `sim/achievements.dart` | 144 | `achievements.ts` | P0 | F1, vektory; ukládání místně v F3 |
+| `sim/season.dart` | 196 | `season.ts` | P0 | F1, vektory (vzdálený config, okna palet) |
+| `sim/weekly.dart` | 64 | `weekly.ts` | P0 | F1, vektory (týden, seed, prostředí, modifikátor) |
+| `sim/jukebox.dart` | 63 | `jukebox.ts` | P0 | F1, vektory; přehrávání F3 |
+| `sim/ripples.dart` | 60 | `ripples.ts` | P1 | F1, vektory; kreslení a postrčení těl F2 |
+| `sim/explosion_event.dart`, `fx_event.dart` | 70 | `ExplosionKind` v `modifier.ts`, události v `game/` | — | F1 typ, F2 události |
 | `palette.dart` | 170 | `ui/generated/palette.ts` | P2 | F0, `npm run gen` čte zdroják (`dart:ui` v Dart VM neběží) |
 
 ### Flame + Forge2D (`lib/game/components`, `physics`, `fx`, `input`, `puff_game.dart`; 3 587 ř.) → `src/game/`
@@ -83,8 +83,9 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 
 ## Zlaté vektory
 
-`dart run tool/dump_vectors.dart` (z kořene repa, po `flutter pub get`). CI job `golden` je přegeneruje a porovná
-`babylon/test/golden/` a `babylon/src/rules/generated/` bajt po bajtu.
+`dart run tool/dump_vectors.dart` a `flutter test tool/dump_season_vectors.dart` (z kořene repa, po `flutter pub get`;
+`season.dart` potřebuje `dart:ui`, který Dart VM nemá). CI job `golden` je přegeneruje, diskrétní sady porovná bajt
+po bajtu a TS je přehraje všechny.
 
 | Soubor | Co pokrývá |
 |---|---|
@@ -94,6 +95,12 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 | `heat.json` | heat po 2,5 s do 300 s: stupeň, škála poloměru a impulsu výbuchu, `heatLerp` |
 | `score.json` | 12 časových os s výbuchy, impulsy, zásahy a frakturami: skóre, combo, násobič |
 | `shapes.json` | 8 × 12 tvarů z `ShapeFactory` se seedem: spec, vrcholy, plocha, těžiště |
+| `modifier.json` | 10 gravitačních studen po 16 krocích, 10 řetězů, popisy modifikátorů |
+| `ripples.json` | 6 × 40 kroků přidání a stárnutí vln (strop 3) |
+| `weekly.json` | týden kolem startu a hranic týdnů, náhodná data až 270 let dopředu, náhled |
+| `jukebox.json` | 6 × 20 výběrů skladby se seedem, seznam skladeb |
+| `achievements.json` | 6 sérií 12–61 běhů: co který odemkl, celkový stav; `isPerfect`, ID |
+| `season.json` | 13 těl vzdáleného configu (i rozbitých) × 10 dat: palety v sezóně |
 | `generated/tuning.json` | konstanty z `Tuning` a prostředí (TS je importuje) |
 
 ## Funkce
@@ -165,4 +172,7 @@ GitHub Pages posílá gzip, takže na Pages bude Babylon stahovat zhruba čtvrti
 4. **Paleta** se čte ze zdrojáku `palette.dart` (`dart:ui` v Dart VM nejde spustit), ne z dumpu. Hlídá ji `config-sync`.
 5. **Spawner** je ve Flutteru Flame komponenta; web ho má jako čistou třídu v `rules/`, která vrací požadavky
    na spawn. Pořadí náhodných tahů je stejné jako v Dartu.
-6. **Kořen repa:** Flutter appka je v kořeni (jako u Kačen), Pages jsou dnes legacy z `master:/docs`.
+6. **Kořen repa:** Flutter appka je v kořeni (jako u Kačen), Pages běží z workflow `web.yml` (`docs/` v kořeni webu, hra pod `/play/`).
+7. **Sezóny bez `dart:ui`:** `season.ts` v `rules/` nesmí importovat `ui/`, takže sezóna nese jméno palety
+   a barvy jen u palet ze vzdáleného configu; vestavěnou paletu dohledá `ui/` podle jména. `DateTime.tryParse`
+   je zúžený na datum (s časem za ním), jiné tvary Dart bere, web ne. Config je náš, píše jen data.

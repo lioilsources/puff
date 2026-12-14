@@ -65,6 +65,8 @@
  "blastRadiusOver": 1.33,
  "blastImpulseHot": 1.27,
  "blastImpulseOver": 1.41,
+ "waterRippleSpeed": 2.2,
+ "waterRippleLife": 2.6,
  "environments": [
   {
    "kind": "vacuum",
