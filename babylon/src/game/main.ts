@@ -1,7 +1,8 @@
 // Puff in the browser. Hold to grow a pressure cloud, drag it, release: the blast (rules/blast.ts,
 // golden-vector exact) pushes planck.js bodies, strong hits fracture (rules/fracture.ts), shapes
-// hitting the core cost a life. The selected modifier and the environment's forces run in fields.ts;
-// menu, pause, game over and settings are DOM overlays (ui/overlays.ts).
+// hitting the core cost a life. The selected modifier and the environment's forces run in fields.ts,
+// particles, arcs, shake and the post chain in fx.ts; menu, pause, game over and settings are DOM
+// overlays (ui/overlays.ts).
 // URL: ?seed=<n> repeats the spawns, ?env=, ?palette=, ?modifier= override the saved choice for this
 // visit (not saved), ?debug shows fps and body count, ?demo plays by itself (demo.ts).
 import { Engine } from '@babylonjs/core/Engines/engine';
@@ -11,13 +12,13 @@ import { Vec2 } from 'planck';
 import { computeBlast, magnitude, radiusOfEffect } from '../rules/blast';
 import { Charge, PuffEnergyCurve } from '../rules/energy';
 import { FractureRules } from '../rules/fracture';
-import { heatAt, heatLerp } from '../rules/heat';
+import { heatAt, heatLerp, tierOf } from '../rules/heat';
 import { MODIFIER_KINDS, type ExplosionKind, type ModifierKind } from '../rules/modifier';
 import { gameRandom } from '../rules/random';
 import { ScoreModel } from '../rules/score';
 import { canFracture } from '../rules/shapes';
 import { Spawner } from '../rules/spawner';
-import { blastImpulseScale, blastRadiusScale, environment, tuning as T, type EnvironmentKind } from '../rules/tuning';
+import { blastImpulseScale, blastRadiusScale, environment, tuning as T, windAt, type EnvironmentKind } from '../rules/tuning';
 import type { Vec } from '../rules/vec';
 import { showFps } from '../ui/fps';
 import { PALETTES } from '../ui/generated/palette';
@@ -27,6 +28,7 @@ import { applyTheme, Overlays, paletteOrDefault } from '../ui/overlays';
 import { ENVIRONMENTS, loadSettings, submitScore, type Settings } from '../ui/settings';
 import { DemoDriver, type Phase } from './demo';
 import { Fields, type DetonateOptions } from './fields';
+import { Fx, roleForShape } from './fx';
 import { addCore, addShape, createWorld, dataOf, type ShapeData } from './physics';
 import { PuffScene } from './scene';
 import '../ui/style.css';
@@ -49,11 +51,14 @@ const paletteId = (): keyof typeof PALETTES => paletteOrDefault(override.palette
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = (): boolean => settings.reducedFlashes || reducedMotion.matches;
 const debug = (): boolean => q.has('debug') || settings.debugOverlay;
+/** PuffGame.intensity: flashes, shake and aberration at a fraction when calm. */
+const intensity = (): number => (calm() ? T.calmIntensity : 1);
 
 document.documentElement.lang = locale;
 const canvas = byId<HTMLCanvasElement>('game');
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true }, true);
 const view = new PuffScene(engine, PALETTES[paletteId()]);
+const fx = new Fx(view.scene, view.camera, PALETTES[paletteId()], engine.webGLVersion > 1, (p) => view.toUv(p), () => view.viewHeight);
 applyTheme(paletteId());
 const fractureRules = new FractureRules(T.fractureMaxDepth, T.minFragmentSize);
 const curve = new PuffEnergyCurve(T.tOverpressure, T.easeInDuration);
@@ -63,6 +68,9 @@ interface Cloud {
   target: Vec;
   charge: Charge;
   radius: number;
+  time: number;
+  /** Shiver while bodies inside drain it (cloud.dart). */
+  jitter: Vec;
 }
 
 let env = environment(envKind());
@@ -75,6 +83,8 @@ let cloud: Cloud | null = null;
 let hp = T.coreHp;
 let elapsed = 0;
 let phase: Phase = 'menu';
+/** Background and FX clock; stops while paused, like the Flame update. */
+let clock = 0;
 
 const fields = new Fields(
   {
@@ -89,7 +99,7 @@ const fields = new Fields(
     onImpulse: (m) => {
       if (phase === 'playing') score.onImpulse(m);
     },
-    onArc: () => undefined, // arcs are drawn by the F2 FX pass
+    onArc: (points, energy) => fx.onArc(points, energy, env.kind, intensity()),
   },
   env,
 );
@@ -109,6 +119,7 @@ function applySettings(s: Settings): void {
     if (phase === 'menu') reset();
   }
   view.setPalette(PALETTES[paletteId()]);
+  fx.setPalette(PALETTES[paletteId()]);
   applyTheme(paletteId());
   applyQuality(s.quality);
   fields.modifier = modKind();
@@ -118,7 +129,7 @@ function applySettings(s: Settings): void {
 function applyQuality(q: Settings['quality']): void {
   const dpr = window.devicePixelRatio || 1;
   engine.setHardwareScalingLevel(q === 'low' ? 1 : q === 'med' ? 1 / Math.min(dpr, 1.5) : 1 / dpr);
-  view.setQuality(q);
+  fx.setQuality(q);
   resize();
 }
 
@@ -144,6 +155,7 @@ function reset(): void {
   hp = T.coreHp;
   elapsed = 0;
   fields.reset(env);
+  fx.reset();
   fields.modifier = modKind();
   addCore(world, T.coreRadius);
   world.on('begin-contact', onContact);
@@ -213,6 +225,8 @@ function coreHit(s: ShapeData): void {
   if (phase !== 'playing') return;
   hp -= 1;
   view.core.scaling.setAll(1.35);
+  fx.onCoreHit(intensity());
+  if (!fx.hasPost) hud.flash(0.6 * intensity());
   if (hp <= 0) gameOver();
 }
 
@@ -262,23 +276,34 @@ function detonateAt(origin: Vec, energy: number, kind: ExplosionKind, o: Detonat
     if (magnitude(r) > data.spec.breakThreshold && canFracture(data.spec)) data.pendingFracture = r.impulse;
   }
   if (phase === 'playing') score.onBlast();
-  if (kind !== 'fizzle') hud.flash(calm() ? 0.35 : 1);
+  fx.onExplosion(origin, energy, kind, radius, { heat, intensity: intensity(), calm: calm() });
+  // Without the post chain (low quality) the flash falls back to the DOM overlay.
+  if (kind !== 'fizzle' && !fx.hasPost) hud.flash(intensity());
 }
 const rot = (v: Vec, a: number): Vec => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
 
 function fractures(): void {
-  for (const [body, data] of shapes()) {
+  const live = shapes();
+  for (const [body, data] of live) {
     const imp = data.pendingFracture;
     if (!imp) continue;
     data.pendingFracture = null;
     const angle = body.getAngle();
-    const res = fractureRules.fracture(data.spec, data.generation, rot(imp, -angle), data.maxDepth);
+    // fracture.dart: past deepFractureBodies nothing (a Kolos included) splits deeper than usual.
+    const own = data.maxDepth ?? T.fractureMaxDepth;
+    const depth = live.length < T.deepFractureBodies ? own : Math.min(own, T.fractureMaxDepth);
+    const res = fractureRules.fracture(data.spec, data.generation, rot(imp, -angle), depth);
     if (res.fragments.length === 0 && res.dust.length === 0) continue;
     const pos = body.getPosition();
     const vel = body.getLinearVelocity();
     const w = body.getAngularVelocity();
     remove(body);
     if (phase === 'playing') score.onFracture();
+    const dust = res.dust.map((d) => {
+      const o = rot(d, angle);
+      return { x: pos.x + o.x, y: pos.y + o.y };
+    });
+    fx.onFracture({ x: pos.x, y: pos.y }, { x: vel.x, y: vel.y }, data.spec.kind, res.fragments.length, dust, intensity());
     for (const f of res.fragments) {
       const off = rot(f.offset, angle);
       const l = Math.hypot(off.x, off.y) || 1;
@@ -302,14 +327,21 @@ function step(dt: number): void {
     elapsed += dt;
     score.update(dt);
   }
+  clock += dt;
   const heat = heatAt(T.heat, elapsed);
   const alive = shapes();
-  for (const s of spawner.update(dt, heat, view.world, alive.length)) spawn(s.spec, s.position, s.velocity, s.angle, s.angularVelocity);
+  const requests = spawner.update(dt, { heat, tier: tierOf(T.heat, heat), world: view.world, alive: alive.length, env });
+  for (const s of requests) spawn(s.spec, s.position, s.velocity, s.angle, s.angularVelocity, 0, s.fractureDepth ?? null);
 
   if (cloud) {
     const c = cloud;
     const inside = alive.filter(([b, d]) => Math.hypot(b.getPosition().x - c.pos.x, b.getPosition().y - c.pos.y) < c.radius + d.spec.size * 0.6).length;
     c.charge.tick(dt, inside);
+    c.time += dt;
+    if (c.charge.drainedThisTick) {
+      const amp = 0.03 + 0.02 * inside;
+      c.jitter = { x: (Math.random() * 2 - 1) * amp, y: (Math.random() * 2 - 1) * amp };
+    } else c.jitter = { x: c.jitter.x * 0.6, y: c.jitter.y * 0.6 };
     const rMax = heatLerp(heat, T.cloudRMax, T.cloudRMaxHot, T.cloudRMaxOver);
     c.radius = T.cloudRMin + (rMax - T.cloudRMin) * c.charge.energy;
     const k = 1 - Math.exp(-dt / (T.lagBase + T.lagPerRadius * c.radius));
@@ -320,6 +352,19 @@ function step(dt: number): void {
   world.step(dt);
   fields.update(dt);
   fractures();
+  fx.update(dt, {
+    heat,
+    env: env.kind,
+    gravityY: env.gravityY,
+    intensity: intensity(),
+    calm: calm(),
+    bodies: shapes().map(([b, d]) => {
+      const p = b.getPosition();
+      const v = b.getLinearVelocity();
+      return { position: { x: p.x, y: p.y }, velocity: { x: v.x, y: v.y }, size: d.spec.size, role: roleForShape(d.spec.kind) };
+    }),
+    wells: fields.wells,
+  });
   const hx = view.world.x / 2 + T.despawnMargin;
   const hy = view.world.y / 2 + T.despawnMargin;
   for (const [body, data] of shapes().concat(deadShapes())) {
@@ -350,7 +395,7 @@ const toWorld = (e: PointerEvent): Vec => view.toWorld(e.offsetX, e.offsetY, can
 let pointer: number | null = null;
 
 function down(p: Vec): void {
-  cloud = { pos: p, target: p, charge: new Charge(curve, T.tOverpressure, T.overpressurePenalty, T.drainRate), radius: T.cloudRMin };
+  cloud = { pos: p, target: p, charge: new Charge(curve, T.tOverpressure, T.overpressurePenalty, T.drainRate), radius: T.cloudRMin, time: 0, jitter: { x: 0, y: 0 } };
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (phase !== 'playing' || pointer !== null || demo) return;
@@ -425,6 +470,19 @@ if (q.has('debug')) {
       return score.score;
     },
     end: () => phase === 'playing' && gameOver(),
+    /** Jump the run clock ahead (heat, Kolos, volleys) without waiting. */
+    skip: (seconds: number) => {
+      elapsed += seconds;
+    },
+    get fps() {
+      return engine.getFps();
+    },
+    get particles() {
+      return fx.particles.count;
+    },
+    get kolos() {
+      return shapes().filter(([, d]) => d.maxDepth === T.kolosFractureDepth && d.generation === 0).length;
+    },
   };
 }
 
@@ -444,8 +502,13 @@ engine.runRenderLoop(() => {
     mesh.visibility = 1 - 0.3 * d.hitFlash;
   }
   view.core.scaling.setAll(Math.max(1, view.core.scaling.x - 0.02));
-  view.setCloud(cloud?.pos ?? null, cloud?.radius ?? 0);
-  hud.update(score.score, score.multiplier, score.combo, hp, T.coreHp, cloud ? cloud.charge.overpressureProgress : 0);
+  const c = cloud;
+  view.setCloud(c && { pos: c.pos, radius: c.radius, energy: c.charge.energy, overpressure: c.charge.overpressureProgress, drained: c.charge.drainedThisTick, time: c.time, jitter: c.jitter });
+  view.setShake(fx.shake.offset, fx.shake.angle, fx.shake.zoom);
+  view.setBackground(env.kind, clock, fx.bgFlash, env.windAmplitude === 0 ? 0 : windAt(env, fields.time).x / env.windAmplitude, fields.ripples);
+  fx.draw(fields.wells, clock);
+  hud.update(score.score, score.multiplier, score.combo, hp, T.coreHp, c ? c.charge.overpressureProgress : 0);
+  hud.heat(phase === 'playing' ? tierOf(T.heat, heatAt(T.heat, elapsed)) : 0, phase === 'playing', engine.getDeltaTime() / 1000);
   view.scene.render();
   if (debug()) showFps(byId('fps'), engine.getFps());
   if (firstFrame) {

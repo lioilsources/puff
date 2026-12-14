@@ -42,17 +42,22 @@ export class Fields {
   readonly wells: GravityWell[] = [];
   readonly ripples = new WaterRipples();
   private scheduled: Delayed[] = [];
-  private time = 0;
+  private clock = 0;
   private ambientCooldown = 2;
 
   constructor(private readonly host: FieldHost, private env: Environment) {}
+
+  /** Seconds since reset; the wind phase (the air background drifts with it). */
+  get time(): number {
+    return this.clock;
+  }
 
   reset(env: Environment): void {
     this.env = env;
     this.wells.length = 0;
     this.scheduled = [];
     this.ripples.clear();
-    this.time = 0;
+    this.clock = 0;
     this.ambientCooldown = 2;
   }
 
@@ -115,7 +120,7 @@ export class Fields {
 
   /** After the physics step, as the Flame components do. */
   update(dt: number): void {
-    this.time += dt;
+    this.clock += dt;
     if (this.scheduled.length > 0) {
       const due = this.scheduled.filter((d) => (d.remaining -= dt) <= 0);
       this.scheduled = this.scheduled.filter((d) => !due.includes(d));
@@ -135,7 +140,7 @@ export class Fields {
       }
       for (let i = this.wells.length - 1; i >= 0; i--) if (this.wells[i].expired) this.wells.splice(i, 1);
     }
-    const wind = windAt(this.env, this.time);
+    const wind = windAt(this.env, this.clock);
     if (wind.x !== 0 || wind.y !== 0) for (const [b] of shapes) force(b, wind);
     this.ripples.update(dt);
     for (const r of this.ripples.active) for (const [b] of shapes) force(b, rippleNudge(r, pos(b)));
