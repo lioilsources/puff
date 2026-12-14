@@ -3,7 +3,8 @@
 Webový klient Puffu v TypeScriptu nad Babylon.js a planck.js. Zdroj pravdy je Flutter appka v kořeni repa
 (simulace v `lib/game/sim/`, konstanty v `lib/game/tuning.dart`). Plán: `DevConventions/Prompts/06-PLAN-babylon-web.md`
 (vlna 2, řádek Puff), kostra ze šablony `DevConventions/templates/babylon`, vzor: Kačeny (`Kaceny/babylon`).
-Stav: **F1 (pravidla)**: všechny čisté moduly `lib/game/sim/` mají TS port a zlaté vektory. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
+Stav: **F2 část 1**: F1 (všechny čisté moduly `lib/game/sim/` s TS portem a zlatými vektory), k tomu menu, pauza,
+konec hry, nastavení v `localStorage`, modifikátory a síly prostředí ve fyzice, `?demo`. Část 2: FX, pozadí, Kolos. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
 zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá hra s odkazy na App Store a Google Play.
 
 ## Úrovně parity
@@ -19,8 +20,8 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 | Složka | Obsah | Hlídá |
 |---|---|---|
 | `src/rules/` | čistá simulace: energie, výbuch, fraktura, skóre, heat, tvary, spawner, konstanty | ESLint: bez Babylonu, planck.js, DOM, `game/`, `ui/` |
-| `src/game/` | Babylon scéna (ortografická kamera v metrech, y dolů), planck.js svět, smyčka s pevným krokem 1/60 s, vstup | — |
-| `src/ui/` | DOM: HUD, konec hry s odkazy do obchodů, generovaná paleta | ESLint: bez Babylonu a `game/` |
+| `src/game/` | Babylon scéna (ortografická kamera v metrech, y dolů), planck.js svět, smyčka s pevným krokem 1/60 s, vstup, síly (`fields.ts`), `?demo` (`demo.ts`) | — |
+| `src/ui/` | DOM: HUD, menu, pauza, konec hry s odkazy do obchodů, nastavení, texty z ARB, generovaná paleta | ESLint: bez Babylonu a `game/` |
 
 ## Mapa Dart → TS po souborech
 
@@ -35,14 +36,14 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 | `sim/heat.dart` | 58 | `heat.ts` | P1 | F0, vektory |
 | `sim/shapes.dart` | 178 | `shapes.ts` | P1 | F0, vektory včetně `ShapeFactory` se seedem |
 | `sim/fracture.dart` | 165 | `fracture.ts` | P1 | F0, vektory (i úlomky úlomků a hloubka 3) |
-| `sim/environment.dart` | 102 | `tuning.ts` (`environments` v dumpu) | P0 | F0 data; vítr F2 (fyzika) |
+| `sim/environment.dart` | 102 | `tuning.ts` (`environments` v dumpu, `windAt`) | P0 | F0 data; vítr F2 |
 | `sim/seeded_random.dart` | 27 | `random.ts` (`gameRandom(seed)` = Dart `LcgRandom`) | — | F0 |
-| `sim/modifier.dart` | 132 | `modifier.ts` | P1 | F1, vektory (spec, gravitační studna, pořadí řetězu); síly v F2 |
+| `sim/modifier.dart` | 132 | `modifier.ts` | P1 | F1, vektory (spec, gravitační studna, pořadí řetězu); síly F2 (`game/fields.ts`) |
 | `sim/achievements.dart` | 144 | `achievements.ts` | P0 | F1, vektory; ukládání místně v F3 |
 | `sim/season.dart` | 196 | `season.ts` | P0 | F1, vektory (vzdálený config, okna palet) |
 | `sim/weekly.dart` | 64 | `weekly.ts` | P0 | F1, vektory (týden, seed, prostředí, modifikátor) |
 | `sim/jukebox.dart` | 63 | `jukebox.ts` | P0 | F1, vektory; přehrávání F3 |
-| `sim/ripples.dart` | 60 | `ripples.ts` | P1 | F1, vektory; kreslení a postrčení těl F2 |
+| `sim/ripples.dart` | 60 | `ripples.ts` | P1 | F1, vektory; postrčení těl F2 (`rippleNudge`), kreslení F2 část 2 |
 | `sim/explosion_event.dart`, `fx_event.dart` | 70 | `ExplosionKind` v `modifier.ts`, události v `game/` | — | F1 typ, F2 události |
 | `palette.dart` | 170 | `ui/generated/palette.ts` | P2 | F0, `npm run gen` čte zdroják (`dart:ui` v Dart VM neběží) |
 
@@ -50,36 +51,36 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 
 | Dart | ř. | TS | Stav |
 |---|---|---|---|
-| `puff_game.dart` | 587 | `game/main.ts` (běh, výbuch, jádro, konec) | F0 bez menu, pauzy, modifikátorů a FX |
+| `puff_game.dart` | 587 | `game/main.ts` (fáze menu/hra/pauza/konec, výbuch, jádro) | F2 část 1; bez FX a týdenní výzvy |
 | `components/spawner.dart` | 208 | `rules/spawner.ts` (čistý) | F0 běžné spawny; Kolos a salvy F2 |
 | `components/shape_body.dart` | 194 | `game/physics.ts` + `game/scene.ts` | F0 (obrys, kovový vnitřní obrys, záblesk) |
 | `components/cloud.dart` | 157 | `game/main.ts` (nabíjení, odsávání, zpoždění) + `scene.ts` | F0; shader oblaku F2 |
 | `components/core.dart` | 86 | `physics.ts` (senzor) + `scene.ts` | F0 |
-| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ (skóre, combo, životy, tlak); heat toast F2 |
+| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ (skóre, combo, životy, tlak), F2 tlačítko pauzy; heat toast F2 část 2 |
 | `components/background.dart` | 93 | `scene.ts` | F2 |
 | `components/touch_layer.dart`, `input/touch_controller.dart` | 106 | `main.ts` (pointer events) | F0 |
-| `components/debug_overlay.dart` | 70 | `?debug` | F0 jen FPS |
-| `physics/explosion.dart` | 89 | `main.ts` `detonate()` | F0 |
+| `components/debug_overlay.dart` | 70 | `?debug` nebo nastavení | F0 jen FPS |
+| `physics/explosion.dart` | 89 | `main.ts` `detonateAt()` (směr, násobič, filtr) | F2 |
 | `physics/fracture.dart` | 112 | `main.ts` `fractures()` | F0 (bez rozpočtu těl a prachových částic) |
-| `physics/force_fields.dart`, `modifiers.dart` | 273 | `game/fields.ts` | F1–F2 |
+| `physics/force_fields.dart`, `modifiers.dart` | 273 | `game/fields.ts` | F2: pět modifikátorů, studny, vítr, vlny, plazmové oblouky (bez kreslení) |
 | `fx/*` (částice, rázová vlna, shake, bloom, aberace, oblouky) | 1 362 | `game/fx.ts` | F2: glow layer už v F0, zbytek postprocess Babylonu |
 | `fx/audio.dart`, `fx/jukebox.dart` | 445 | Web Audio | F3 |
 | `fx/haptics.dart` | 64 | `navigator.vibrate`, kde je | F3 |
-| `input/demo_driver.dart` | 76 | `?demo` | F2 (videa) |
+| `input/demo_driver.dart` | 76 | `game/demo.ts`, `?demo` | F2 (jeden skript; `?demo=<id>` po funkcích F3) |
 
 ### Flutter UI a služby (`lib/app/`, `main.dart`; 1 851 ř.) → `src/ui/`
 
 | Dart | ř. | Web |
 |---|---|---|
-| `app/overlays.dart` | 494 | menu, pauza, konec hry: F2 |
-| `app/settings.dart` | 189 | `localStorage` (kvalita, zvuk, hudba, klidný režim): F2 |
-| `app/theme.dart` | 252 | CSS proměnné z palety: F2 |
-| `app/deep_link.dart` | 63 | URL parametry (`?seed`, `?env`): F0 částečně |
+| `app/overlays.dart` | 494 | `ui/overlays.ts`: menu (prostředí, modifikátor, paleta), pauza, konec hry, nastavení: F2. Týdenní výzva a další skladba F3 |
+| `app/settings.dart` | 189 | `ui/settings.ts`, `localStorage` (kvalita, zvuk, hudba, klidný režim, debug, volby menu, rekord po prostředí): F2. Haptika, týdenní rekord, achievementy F3 |
+| `app/theme.dart` | 252 | CSS proměnné z palety (`applyTheme`): F2 |
+| `app/deep_link.dart` | 63 | URL parametry (`?seed`, `?env`, `?palette`, `?modifier`, platí jen pro návštěvu): F2 |
 | `app/share_card.dart` | 178 | Web Share API / stažení PNG: F3 |
 | `app/game_center.dart` | 305 | **vypouští se** (Game Center / Play Games na webu nejsou), jen místní rekord |
 | `app/review_policy.dart` | 26 | **vypouští se** (in_app_review) |
 | `app/remote_config.dart` | 51 | **vypouští se** v F0; rozhodnout v F3 |
-| `l10n/` (15 jazyků ARB) | — | F3, texty z ARB |
+| `l10n/` (15 jazyků ARB) | — | F2: `npm run gen` → `ui/generated/l10n.ts` (jen použité klíče), webové texty v `babylon/l10n/web_*.arb` |
 
 ## Zlaté vektory
 
@@ -101,7 +102,7 @@ po bajtu a TS je přehraje všechny.
 | `jukebox.json` | 6 × 20 výběrů skladby se seedem, seznam skladeb |
 | `achievements.json` | 6 sérií 12–61 běhů: co který odemkl, celkový stav; `isPerfect`, ID |
 | `season.json` | 13 těl vzdáleného configu (i rozbitých) × 10 dat: palety v sezóně |
-| `generated/tuning.json` | konstanty z `Tuning` a prostředí (TS je importuje) |
+| `generated/tuning.json` | konstanty z `Tuning` a prostředí, F2 i modifikátorů a vln (TS je importuje) |
 
 ## Funkce
 
@@ -176,3 +177,9 @@ GitHub Pages posílá gzip, takže na Pages bude Babylon stahovat zhruba čtvrti
 7. **Sezóny bez `dart:ui`:** `season.ts` v `rules/` nesmí importovat `ui/`, takže sezóna nese jméno palety
    a barvy jen u palet ze vzdáleného configu; vestavěnou paletu dohledá `ui/` podle jména. `DateTime.tryParse`
    je zúžený na datum (s časem za ním), jiné tvary Dart bere, web ne. Config je náš, píše jen data.
+8. **Texty:** web bere stringy z ARB Flutter appky, jen klíče bez plurálů (týdenní výzva s plurálem přijde v F3).
+   Webové texty navíc (odkazy do obchodů, popisek pauzy) jsou v `babylon/l10n/web_{en,cs}.arb`, ostatní jazyky
+   ukazují angličtinu. Jazyk podle prohlížeče, záloha angličtina.
+9. **Kvalita:** do FX postprocessu (F2 část 2) přepíná jen rozlišení kreslení a glow layer (nízká bez glow).
+10. **Menu nad hrou:** v menu a po konci hry svět běží dál a tvary dopadají do jádra bez ztráty životů; skóre
+    a život se počítají jen při hře. Přepnutí karty pauzuje (jako `AppLifecycleState.paused`).

@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "webFullGame": "Full game:",
+  "@webFullGame": { "description": "Before the App Store / Google Play links on the web demo." },
+  "webPause": "Pause",
+  "@webPause": { "description": "Accessible label of the pause button in the web HUD." }
+}

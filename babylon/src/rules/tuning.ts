@@ -32,3 +32,7 @@ export const blastRadiusScale = (heat: number): number => heatLerp(heat, 1, tuni
 
 /** Tuning.blastImpulseScale. */
 export const blastImpulseScale = (heat: number): number => heatLerp(heat, 1, tuning.blastImpulseHot, tuning.blastImpulseOver);
+
+/** Environment.wind: horizontal sinusoidal wind at time t, as force per kg. */
+export const windAt = (env: Environment, t: number): { x: number; y: number } =>
+  env.windAmplitude === 0 ? { x: 0, y: 0 } : { x: env.windAmplitude * Math.sin((2 * Math.PI * t) / env.windPeriod), y: 0 };
