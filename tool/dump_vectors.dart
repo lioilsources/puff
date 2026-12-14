@@ -5,6 +5,7 @@
 //   babylon/test/golden/<name>.json           {"cases": [{"in": …, "out": …}]}, replayed by Vitest
 //
 //   dart run tool/dump_vectors.dart     (from the repo root, after flutter pub get)
+//   flutter test tool/dump_season_vectors.dart   (season.dart needs dart:ui, which the VM lacks)
 //
 // Deterministic: no clock, no Random() without a seed. Rerunning on unchanged Dart
 // code must give byte-identical files (CI diffs them).
@@ -12,13 +13,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:puff/game/sim/achievements.dart';
 import 'package:puff/game/sim/blast.dart';
 import 'package:puff/game/sim/energy.dart';
 import 'package:puff/game/sim/environment.dart';
 import 'package:puff/game/sim/fracture.dart';
 import 'package:puff/game/sim/heat.dart';
+import 'package:puff/game/sim/jukebox.dart';
+import 'package:puff/game/sim/modifier.dart';
+import 'package:puff/game/sim/ripples.dart';
 import 'package:puff/game/sim/score.dart';
 import 'package:puff/game/sim/shapes.dart';
+import 'package:puff/game/sim/weekly.dart';
 import 'package:puff/game/tuning.dart';
 import 'package:vector_math/vector_math.dart';
 
@@ -144,6 +150,8 @@ Map<String, Object?> tuningJson() => {
   'blastRadiusOver': Tuning.blastRadiusOver,
   'blastImpulseHot': Tuning.blastImpulseHot,
   'blastImpulseOver': Tuning.blastImpulseOver,
+  'waterRippleSpeed': Tuning.waterRippleSpeed,
+  'waterRippleLife': Tuning.waterRippleLife,
   'environments': [for (final e in Environment.presets) envJson(e)],
 };
 
@@ -356,6 +364,203 @@ List<Map<String, Object?>> fractureCases() {
   return out;
 }
 
+/// Gravity well acceleration over its life, and greedy chain order.
+List<Map<String, Object?>> modifierCases() {
+  final r = Lcg(19);
+  final out = <Map<String, Object?>>[];
+  for (var i = 0; i < 10; i++) {
+    final pos = Vector2(r.unit() * 9 - 4.5, r.unit() * 16 - 8);
+    final strength = 2 + r.unit() * 10;
+    final radius = 1 + r.unit() * 3;
+    final duration = 1 + r.unit() * 4;
+    final w = GravityWell(position: pos, strength: strength, radius: radius, duration: duration);
+    final steps = <Object>[];
+    final states = <Object>[];
+    for (var k = 0; k < 16; k++) {
+      final dt = (1 + r.next(30)) / 60;
+      final body = k == 0 ? pos.clone() : pos + Vector2(r.unit() * 8 - 4, r.unit() * 8 - 4);
+      w.age += dt;
+      steps.add([dt, v2(body)]);
+      states.add([v2(w.accelerationAt(body)), w.life, w.expired]);
+    }
+    out.add({
+      'in': {
+        'kind': 'well',
+        'position': v2(pos),
+        'strength': strength,
+        'radius': radius,
+        'duration': duration,
+        'steps': steps,
+      },
+      'out': states,
+    });
+  }
+  for (var i = 0; i < 10; i++) {
+    final origin = Vector2(r.unit() * 9 - 4.5, r.unit() * 16 - 8);
+    final points = [for (var k = 0; k < r.next(12); k++) Vector2(r.unit() * 9 - 4.5, r.unit() * 16 - 8)];
+    final count = r.next(8);
+    out.add({
+      'in': {'kind': 'chain', 'origin': v2(origin), 'points': [for (final p in points) v2(p)], 'count': count},
+      'out': chainOrder(origin, points, count),
+    });
+  }
+  out.add({
+    'in': {'kind': 'specs'},
+    'out': [
+      for (final m in ModifierSpec.all)
+        {'kind': m.kind.name, 'name': m.name, 'description': m.description, 'explosionKind': m.explosionKind.name},
+    ],
+  });
+  return out;
+}
+
+/// Ripples: add / update(dt) and the rings after each.
+List<Map<String, Object?>> rippleCases() {
+  final r = Lcg(23);
+  final out = <Map<String, Object?>>[];
+  for (var i = 0; i < 6; i++) {
+    final w = WaterRipples();
+    final ops = <Object>[];
+    final states = <Object>[];
+    for (var k = 0; k < 40; k++) {
+      if (r.next(4) == 0) {
+        final p = Vector2(r.unit() * 9 - 4.5, r.unit() * 16 - 8);
+        final s = r.unit();
+        ops.add(['add', v2(p), s]);
+        w.add(p, s);
+      } else {
+        final dt = (1 + r.next(40)) / 60;
+        ops.add(dt);
+        w.update(dt);
+      }
+      states.add([
+        for (final x in w.active) [v2(x.position), x.strength, x.age, x.radius, x.fade, x.finished],
+      ]);
+    }
+    out.add({'in': ops, 'out': states});
+  }
+  return out;
+}
+
+Map<String, Object?> weeklyJson(WeeklyChallenge? w, DateTime now) => w == null
+    ? {'week': null}
+    : {
+        'week': w.week,
+        'id': w.id,
+        'seed': w.seed,
+        'start': w.start.millisecondsSinceEpoch,
+        'end': w.end.millisecondsSinceEpoch,
+        'environment': w.environment.name,
+        'modifier': w.modifier.name,
+        'timeLeft': w.timeLeft(now).inMilliseconds,
+      };
+
+/// Weekly challenge at instants around launch and week boundaries, and far ahead.
+List<Map<String, Object?>> weeklyCases() {
+  final r = Lcg(29);
+  final launch = WeeklyChallenge.launch;
+  final instants = <int>[
+    launch.millisecondsSinceEpoch - 1,
+    launch.millisecondsSinceEpoch,
+    launch.add(const Duration(days: 7)).millisecondsSinceEpoch - 1,
+    launch.add(const Duration(days: 7)).millisecondsSinceEpoch,
+    for (var i = 0; i < 40; i++) launch.millisecondsSinceEpoch + r.next(1 << 30) * 1000 * (1 + r.next(8)),
+    launch.add(const Duration(days: 7 * 5000)).millisecondsSinceEpoch,
+  ];
+  return [
+    for (final ms in instants)
+      for (final preview in [false, true])
+        if (!preview || ms < launch.millisecondsSinceEpoch)
+          () {
+            final now = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+            return {
+              'in': {'now': ms, 'preview': preview},
+              'out': weeklyJson(WeeklyChallenge.at(now, preview: preview), now),
+            };
+          }(),
+  ];
+}
+
+/// Jukebox picks from a seeded Random over a random walk of environments.
+List<Map<String, Object?>> jukeboxCases() {
+  final r = Lcg(31);
+  return [
+    for (var i = 0; i < 6; i++)
+      () {
+        final seed = 1 + r.next(1 << 30);
+        final j = Jukebox(LcgRandom(seed));
+        final envs = [for (var k = 0; k < 20; k++) EnvironmentKind.values[r.next(4)]];
+        return {
+          'in': {'seed': seed, 'envs': [for (final e in envs) e.name]},
+          'out': [for (final e in envs) j.pickFor(e).id],
+        };
+      }(),
+    {
+      'in': 'tracks',
+      'out': [
+        for (final t in Track.values) {'id': t.id, 'title': t.title, 'environment': t.environment?.name, 'loops': t.loops},
+      ],
+    },
+  ];
+}
+
+/// Sequences of runs folded into lifetime progress, and what each unlocked.
+List<Map<String, Object?>> achievementCases() {
+  final r = Lcg(37);
+  const palettes = ['Cyberpunk', 'Vaporwave', 'Acid', 'Mono', 'Ember', 'Arctic', 'Holiday'];
+  const rules = AchievementRules(comboStep: Tuning.comboStep, paletteCount: 6);
+  final out = <Map<String, Object?>>[];
+  for (var i = 0; i < 6; i++) {
+    final progress = AchievementProgress();
+    final runs = <Object>[];
+    final results = <Object>[];
+    for (var k = 0; k < 12 + r.next(50); k++) {
+      final seconds = r.unit() * 200;
+      final hit = r.next(3) == 0 ? null : r.unit() * seconds;
+      final run = RunRecord(
+        environment: EnvironmentKind.values[r.next(4)],
+        modifier: ModifierKind.values[r.next(5)],
+        palette: palettes[r.next(palettes.length)],
+        score: r.next(5000),
+        bestCombo: r.next(r.next(4) == 0 ? 60 : 25),
+        maxTier: r.next(5),
+        seconds: seconds,
+        fractures: r.next(70),
+        perfectReleases: r.next(3),
+        firstCoreHitAt: hit,
+        weekly: r.next(6) == 0,
+      );
+      runs.add({
+        'environment': run.environment.name,
+        'modifier': run.modifier.name,
+        'palette': run.palette,
+        'score': run.score,
+        'bestCombo': run.bestCombo,
+        'maxTier': run.maxTier,
+        'seconds': run.seconds,
+        'fractures': run.fractures,
+        'perfectReleases': run.perfectReleases,
+        'firstCoreHitAt': run.firstCoreHitAt,
+        'weekly': run.weekly,
+      });
+      results.add([for (final a in rules.record(run, progress)) a.name]);
+    }
+    out.add({
+      'in': runs,
+      'out': {'unlocked': results, 'runs': progress.runs, 'all': progress.unlocked.toList()},
+    });
+  }
+  out.add({
+    'in': 'perfect',
+    'out': [
+      for (final (e, o) in [(0.94, false), (0.95, false), (1.0, false), (1.0, true)])
+        AchievementRules.isPerfect(e, overpressured: o),
+    ],
+  });
+  out.add({'in': 'ids', 'out': {for (final a in AchievementId.values) a.name: a.id}});
+  return out;
+}
+
 void main() {
   writeJson('$generatedDir/tuning.json', tuningJson());
   writeCases('blast.json', blastCases());
@@ -364,4 +569,9 @@ void main() {
   writeCases('heat.json', heatCases());
   writeCases('score.json', scoreCases());
   writeCases('shapes.json', shapeCases());
+  writeCases('modifier.json', modifierCases());
+  writeCases('ripples.json', rippleCases());
+  writeCases('weekly.json', weeklyCases());
+  writeCases('jukebox.json', jukeboxCases());
+  writeCases('achievements.json', achievementCases());
 }

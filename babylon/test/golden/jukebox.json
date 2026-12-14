@@ -1,0 +1,363 @@
+{
+ "cases": [
+  {
+   "in": {
+    "seed": 922988397,
+    "envs": [
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum"
+    ]
+   },
+   "out": [
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2"
+   ]
+  },
+  {
+   "in": {
+    "seed": 451279650,
+    "envs": [
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air"
+    ]
+   },
+   "out": [
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1"
+   ]
+  },
+  {
+   "in": {
+    "seed": 450312067,
+    "envs": [
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water"
+    ]
+   },
+   "out": [
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_2",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_1",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_2",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_1",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_2"
+   ]
+  },
+  {
+   "in": {
+    "seed": 591553504,
+    "envs": [
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma"
+    ]
+   },
+   "out": [
+    "vacuum_2",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_1",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_2",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_1",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_2",
+    "air_1",
+    "water_2",
+    "plasma_1"
+   ]
+  },
+  {
+   "in": {
+    "seed": 521042505,
+    "envs": [
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum"
+    ]
+   },
+   "out": [
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_2",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_1",
+    "water_2",
+    "plasma_1",
+    "vacuum_2"
+   ]
+  },
+  {
+   "in": {
+    "seed": 109225102,
+    "envs": [
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air",
+     "water",
+     "plasma",
+     "vacuum",
+     "air"
+    ]
+   },
+   "out": [
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1",
+    "water_1",
+    "plasma_2",
+    "vacuum_1",
+    "air_2",
+    "water_2",
+    "plasma_1",
+    "vacuum_2",
+    "air_1"
+   ]
+  },
+  {
+   "in": "tracks",
+   "out": [
+    {
+     "id": "menu",
+     "title": "Pressure Rising",
+     "environment": null,
+     "loops": true
+    },
+    {
+     "id": "vacuum_1",
+     "title": "Orbit Decay",
+     "environment": "vacuum",
+     "loops": true
+    },
+    {
+     "id": "vacuum_2",
+     "title": "Nebula Band",
+     "environment": "vacuum",
+     "loops": true
+    },
+    {
+     "id": "air_1",
+     "title": "Updraft",
+     "environment": "air",
+     "loops": true
+    },
+    {
+     "id": "air_2",
+     "title": "Tailwind",
+     "environment": "air",
+     "loops": true
+    },
+    {
+     "id": "water_1",
+     "title": "Caustics",
+     "environment": "water",
+     "loops": true
+    },
+    {
+     "id": "water_2",
+     "title": "Thermocline",
+     "environment": "water",
+     "loops": true
+    },
+    {
+     "id": "plasma_1",
+     "title": "Arc Jump",
+     "environment": "plasma",
+     "loops": true
+    },
+    {
+     "id": "plasma_2",
+     "title": "High Voltage",
+     "environment": "plasma",
+     "loops": true
+    },
+    {
+     "id": "game_over",
+     "title": "",
+     "environment": null,
+     "loops": false
+    }
+   ]
+  }
+ ]
+}

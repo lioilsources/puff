@@ -9,9 +9,9 @@ name: Web
 on:
   push:
     branches: [master]
-    paths: ['babylon/**', 'docs/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'tool/dump_vectors.dart', '.github/workflows/web.yml']
+    paths: ['babylon/**', 'docs/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
   pull_request:
-    paths: ['babylon/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'tool/dump_vectors.dart', '.github/workflows/web.yml']
+    paths: ['babylon/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,12 +32,12 @@ jobs:
           flutter-version: '3.50.x'
           channel: stable
           cache: true
-      - run: flutter pub get && dart run tool/dump_vectors.dart
+      - run: flutter pub get && dart run tool/dump_vectors.dart && flutter test tool/dump_season_vectors.dart
       # Files without libm (constants, score, heat) must be byte-identical. blast, energy, shapes and
       # fracture go through pow/sin/cos, which may differ in the last bit between macOS and Linux: the
       # TS replay below checks those freshly generated ones with a 1e-9 tolerance instead.
       - name: Discrete vectors equal the committed ones
-        run: git diff --exit-code --stat babylon/src/rules/generated babylon/test/golden/score.json babylon/test/golden/heat.json
+        run: git diff --exit-code --stat babylon/src/rules/generated babylon/test/golden/score.json babylon/test/golden/heat.json babylon/test/golden/weekly.json babylon/test/golden/jukebox.json babylon/test/golden/achievements.json babylon/test/golden/season.json
       - uses: actions/setup-node@v4
         with:
           node-version: 24
