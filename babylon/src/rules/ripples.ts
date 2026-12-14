@@ -43,3 +43,18 @@ export class WaterRipples {
 
   at(i: number): WaterRipple | null { return i < this.active.length ? this.active[i] : null; }
 }
+
+/**
+ * force_fields.dart _rockOnRipples, per kg: a body is drawn toward the oncoming crest, then pushed
+ * out behind it. Zero away from the ring front.
+ */
+export function rippleNudge(r: WaterRipple, bodyPos: Vec): Vec {
+  const dx = bodyPos.x - r.position.x;
+  const dy = bodyPos.y - r.position.y;
+  const distance = Math.hypot(dx, dy);
+  const offset = distance - r.radius;
+  const width = tuning.waterRippleWidth;
+  if (distance < 1e-3 || Math.abs(offset) >= width) return { x: 0, y: 0 };
+  const k = (tuning.waterRippleNudge * r.fade * r.strength * -Math.sin((Math.PI * offset) / width)) / distance;
+  return { x: dx * k, y: dy * k };
+}

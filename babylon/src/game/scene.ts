@@ -66,7 +66,10 @@ export class PuffScene {
   /** Visible world in meters (width fixed, height follows the screen). */
   world = { x: T.worldWidth, y: T.worldWidth * 2 };
 
-  constructor(engine: Engine, readonly palette: Palette) {
+  private readonly glow: GlowLayer;
+  private readonly fill: StandardMaterial;
+
+  constructor(engine: Engine, public palette: Palette) {
     const scene = new Scene(engine);
     this.scene = scene;
     const bg = rgb(palette.bg);
@@ -74,8 +77,8 @@ export class PuffScene {
     this.camera = new FreeCamera('cam', new Vector3(0, 0, -10), scene);
     this.camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
     this.camera.setTarget(Vector3.Zero());
-    const glow = new GlowLayer('glow', scene, { mainTextureRatio: 0.5, blurKernelSize: 32 });
-    glow.intensity = 0.9;
+    this.glow = new GlowLayer('glow', scene, { mainTextureRatio: 0.5, blurKernelSize: 32 });
+    this.glow.intensity = 0.9;
 
     this.core = this.outline('core', ring(T.coreRadius), 0.06, 'hazard');
     this.cloud = this.outline('cloud', ring(1), 0.04, 'glow');
@@ -90,7 +93,23 @@ export class PuffScene {
     fill.emissiveColor = rgb(palette.glow);
     fill.alpha = 0.18;
     this.cloudFill.material = fill;
+    this.fill = fill;
     this.setCloud(null, 0);
+  }
+
+  /** Switch colours in place (menu palette picker); meshes keep their materials. */
+  setPalette(palette: Palette): void {
+    this.palette = palette;
+    const bg = rgb(palette.bg);
+    this.scene.clearColor = new Color4(bg.r, bg.g, bg.b, 1);
+    for (const [key, m] of this.mats) m.emissiveColor = rgb(palette[key.split('/')[0] as Role]);
+    this.fill.emissiveColor = rgb(palette.glow);
+  }
+
+  /** Settings quality: the glow layer is the only costly pass until the F2 post-process. */
+  setQuality(q: 'low' | 'med' | 'high'): void {
+    this.glow.isEnabled = q !== 'low';
+    this.glow.intensity = q === 'high' ? 1.1 : 0.9;
   }
 
   private material(role: Role, alpha = 1): StandardMaterial {
