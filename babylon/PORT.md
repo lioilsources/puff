@@ -3,8 +3,9 @@
 Webový klient Puffu v TypeScriptu nad Babylon.js a planck.js. Zdroj pravdy je Flutter appka v kořeni repa
 (simulace v `lib/game/sim/`, konstanty v `lib/game/tuning.dart`). Plán: `DevConventions/Prompts/06-PLAN-babylon-web.md`
 (vlna 2, řádek Puff), kostra ze šablony `DevConventions/templates/babylon`, vzor: Kačeny (`Kaceny/babylon`).
-Stav: **F2 část 1**: F1 (všechny čisté moduly `lib/game/sim/` s TS portem a zlatými vektory), k tomu menu, pauza,
-konec hry, nastavení v `localStorage`, modifikátory a síly prostředí ve fyzice, `?demo`. Část 2: FX, pozadí, Kolos. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
+Stav: **F2**: F1 (všechny čisté moduly `lib/game/sim/` s TS portem a zlatými vektory), menu, pauza,
+konec hry, nastavení v `localStorage`, modifikátory a síly prostředí ve fyzice, `?demo` (část 1); částice, oblouky,
+rázové vlny, shake, bloom s aberací, shader pozadí a oblaku, Kolos a salvy, heat toast (část 2). Zbývá F3: zvuk. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
 zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá hra s odkazy na App Store a Google Play.
 
 ## Úrovně parity
@@ -13,14 +14,15 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
   shoda přes zlaté vektory z Dartu.
 - **P1**: spojitá čísla simulace (energie oblaku, impuls výbuchu, geometrie tvarů a úlomků): zlaté vektory na 1e-9,
   v praxi přesně (viz Odchylky 1). Fyzika (planck.js místo Forge2D) shodu bit po bitu nedává, jen stejné chování.
-- **P2**: vzhled: neonové obrysy s glow, oblak, jádro, HUD. Ne pixel po pixelu, bez Impeller shaderů.
+- **P2**: vzhled: neonové obrysy, oblak, jádro, HUD, FX. Ne pixel po pixelu; shadery `shaders/*.frag` jsou přepsané
+  řádek po řádku do `game/shaders.ts`, takže pozadí, oblak a postprocess vypadají jako v appce.
 
 ## Vrstvy
 
 | Složka | Obsah | Hlídá |
 |---|---|---|
-| `src/rules/` | čistá simulace: energie, výbuch, fraktura, skóre, heat, tvary, spawner, konstanty | ESLint: bez Babylonu, planck.js, DOM, `game/`, `ui/` |
-| `src/game/` | Babylon scéna (ortografická kamera v metrech, y dolů), planck.js svět, smyčka s pevným krokem 1/60 s, vstup, síly (`fields.ts`), `?demo` (`demo.ts`) | — |
+| `src/rules/` | čistá simulace: energie, výbuch, fraktura, skóre, heat, tvary, spawner, konstanty; stav FX bez kreslení (`fx.ts`) | ESLint: bez Babylonu, planck.js, DOM, `game/`, `ui/` |
+| `src/game/` | Babylon scéna (ortografická kamera v metrech, y dolů), planck.js svět, smyčka s pevným krokem 1/60 s, vstup, síly (`fields.ts`), FX a postprocess (`fx.ts`, `shaders.ts`), `?demo` (`demo.ts`) | — |
 | `src/ui/` | DOM: HUD, menu, pauza, konec hry s odkazy do obchodů, nastavení, texty z ARB, generovaná paleta | ESLint: bez Babylonu a `game/` |
 
 ## Mapa Dart → TS po souborech
@@ -43,27 +45,27 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 | `sim/season.dart` | 196 | `season.ts` | P0 | F1, vektory (vzdálený config, okna palet) |
 | `sim/weekly.dart` | 64 | `weekly.ts` | P0 | F1, vektory (týden, seed, prostředí, modifikátor) |
 | `sim/jukebox.dart` | 63 | `jukebox.ts` | P0 | F1, vektory; přehrávání F3 |
-| `sim/ripples.dart` | 60 | `ripples.ts` | P1 | F1, vektory; postrčení těl F2 (`rippleNudge`), kreslení F2 část 2 |
-| `sim/explosion_event.dart`, `fx_event.dart` | 70 | `ExplosionKind` v `modifier.ts`, události v `game/` | — | F1 typ, F2 události |
+| `sim/ripples.dart` | 60 | `ripples.ts` | P1 | F1, vektory; postrčení těl (`rippleNudge`) a kreslení v shaderu pozadí F2 |
+| `sim/explosion_event.dart`, `fx_event.dart` | 70 | `ExplosionKind` v `modifier.ts`, události jako volání `Fx.on*` v `game/` | — | F2 |
 | `palette.dart` | 170 | `ui/generated/palette.ts` | P2 | F0, `npm run gen` čte zdroják (`dart:ui` v Dart VM neběží) |
 
 ### Flame + Forge2D (`lib/game/components`, `physics`, `fx`, `input`, `puff_game.dart`; 3 587 ř.) → `src/game/`
 
 | Dart | ř. | TS | Stav |
 |---|---|---|---|
-| `puff_game.dart` | 587 | `game/main.ts` (fáze menu/hra/pauza/konec, výbuch, jádro) | F2 část 1; bez FX a týdenní výzvy |
-| `components/spawner.dart` | 208 | `rules/spawner.ts` (čistý) | F0 běžné spawny; Kolos a salvy F2 |
+| `puff_game.dart` | 587 | `game/main.ts` (fáze menu/hra/pauza/konec, výbuch, jádro, FX, `intensity`) | F2; bez týdenní výzvy, zvuku a haptiky |
+| `components/spawner.dart` | 208 | `rules/spawner.ts` (čistý) | F0 běžné spawny; Kolos a salvy F2 (unit testy, ne vektory: Odchylky 12) |
 | `components/shape_body.dart` | 194 | `game/physics.ts` + `game/scene.ts` | F0 (obrys, kovový vnitřní obrys, záblesk) |
-| `components/cloud.dart` | 157 | `game/main.ts` (nabíjení, odsávání, zpoždění) + `scene.ts` | F0; shader oblaku F2 |
+| `components/cloud.dart` | 157 | `game/main.ts` (nabíjení, odsávání, zpoždění, chvění) + `scene.ts` (shader `cloud.frag`) | F2 |
 | `components/core.dart` | 86 | `physics.ts` (senzor) + `scene.ts` | F0 |
-| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ (skóre, combo, životy, tlak), F2 tlačítko pauzy; heat toast F2 část 2 |
-| `components/background.dart` | 93 | `scene.ts` | F2 |
+| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ (skóre, combo, životy, tlak), F2 tlačítko pauzy a heat toast; název skladby F3 |
+| `components/background.dart` | 93 | `scene.ts` `setBackground` (shader `background.frag`: hvězdy, opar s větrem, kaustiky s vlnami, plazma se záblesky) | F2 |
 | `components/touch_layer.dart`, `input/touch_controller.dart` | 106 | `main.ts` (pointer events) | F0 |
 | `components/debug_overlay.dart` | 70 | `?debug` nebo nastavení | F0 jen FPS |
 | `physics/explosion.dart` | 89 | `main.ts` `detonateAt()` (směr, násobič, filtr) | F2 |
-| `physics/fracture.dart` | 112 | `main.ts` `fractures()` | F0 (bez rozpočtu těl a prachových částic) |
-| `physics/force_fields.dart`, `modifiers.dart` | 273 | `game/fields.ts` | F2: pět modifikátorů, studny, vítr, vlny, plazmové oblouky (bez kreslení) |
-| `fx/*` (částice, rázová vlna, shake, bloom, aberace, oblouky) | 1 362 | `game/fx.ts` | F2: glow layer už v F0, zbytek postprocess Babylonu |
+| `physics/fracture.dart` | 112 | `main.ts` `fractures()` | F2 (rozpočet `deepFractureBodies`, prach jako částice) |
+| `physics/force_fields.dart`, `modifiers.dart` | 273 | `game/fields.ts` | F2: pět modifikátorů, studny, vítr, vlny, plazmové oblouky |
+| `fx/*` (částice, rázová vlna, shake, bloom, aberace, oblouky) | 1 362 | `rules/fx.ts` (stav) + `game/fx.ts` (kreslení, postprocess) + `game/shaders.ts` | F2: řetězec průchodů jako Flutter (rázová vlna → bloom ½ → blur ¼ → složení s aberací, vinětou a zábleskem) |
 | `fx/audio.dart`, `fx/jukebox.dart` | 445 | Web Audio | F3 |
 | `fx/haptics.dart` | 64 | `navigator.vibrate`, kde je | F3 |
 | `input/demo_driver.dart` | 76 | `game/demo.ts`, `?demo` | F2 (jeden skript; `?demo=<id>` po funkcích F3) |
@@ -102,7 +104,7 @@ po bajtu a TS je přehraje všechny.
 | `jukebox.json` | 6 × 20 výběrů skladby se seedem, seznam skladeb |
 | `achievements.json` | 6 sérií 12–61 běhů: co který odemkl, celkový stav; `isPerfect`, ID |
 | `season.json` | 13 těl vzdáleného configu (i rozbitých) × 10 dat: palety v sezóně |
-| `generated/tuning.json` | konstanty z `Tuning` a prostředí, F2 i modifikátorů a vln (TS je importuje) |
+| `generated/tuning.json` | konstanty z `Tuning` a prostředí, modifikátorů, vln, Kolosu, salv a FX (TS je importuje) |
 
 ## Funkce
 
@@ -141,7 +143,7 @@ Jedna řádka na funkci = jedno video (plán 06, kap. 5a). Id funkce = `?demo=<i
 | `assets/audio/music/` (10 skladeb OGG) | 24 MB | F3, až po prvním snímku, jedna skladba podle prostředí |
 | `assets/audio/*.wav` (21 SFX) | 1,2 MB | F3, po prvním snímku |
 | `assets/icon/` | 6,9 MB | ne (PWA ikona v F4 z `docs/icon.png`) |
-| `shaders/` | 32 kB | ne, přepis v F2 |
+| `shaders/` | 32 kB | ne, přepsané do `game/shaders.ts` (F2) |
 | tvary, oblak, jádro | kód | F0, výchozí |
 
 `npm run assets` kopíruje před buildem, v gitu je jen Flutter kopie. F0 nekopíruje nic.
@@ -180,6 +182,17 @@ GitHub Pages posílá gzip, takže na Pages bude Babylon stahovat zhruba čtvrti
 8. **Texty:** web bere stringy z ARB Flutter appky, jen klíče bez plurálů (týdenní výzva s plurálem přijde v F3).
    Webové texty navíc (odkazy do obchodů, popisek pauzy) jsou v `babylon/l10n/web_{en,cs}.arb`, ostatní jazyky
    ukazují angličtinu. Jazyk podle prohlížeče, záloha angličtina.
-9. **Kvalita:** do FX postprocessu (F2 část 2) přepíná jen rozlišení kreslení a glow layer (nízká bez glow).
+9. **Kvalita:** jako `PostProcessQuality` ve Flutteru: nízká bez postprocessu (záblesk pak kreslí DOM vrstva),
+   střední s jedním průchodem bluru, vysoká se dvěma a s 4× MSAA (WebGL 2). Navíc proti appce: nízká emituje
+   polovinu částic a kreslí v CSS pixelech, střední nejvýš v 1,5× DPR. Klidný režim (nebo systémové omezení pohybu)
+   = `Tuning.calmIntensity` na shake, záblesky, aberaci a záblesk plazmy, bez zoom pulzu.
 10. **Menu nad hrou:** v menu a po konci hry svět běží dál a tvary dopadají do jádra bez ztráty životů; skóre
     a život se počítají jen při hře. Přepnutí karty pauzuje (jako `AppLifecycleState.paused`).
+11. **Gravitační studna je vidět:** appka studnu nekreslí; web ukazuje slabý přerušovaný kruh, který se s doznívající
+    studnou stahuje, aby bylo poznat, kam tělesa padají.
+12. **Kolos a salvy bez zlatých vektorů:** Dart `Spawner` je Flame komponenta nad `PuffGame`, dump ho nespustí bez
+    přepsání appky. TS kopíruje pořadí náhodných tahů řádek po řádku a hlídají ho unit testy (`test/fx.test.ts`).
+    Konstanty jdou z dumpu. Počet živých těl se jako v Dartu (Flame přidá těla až v dalším ticku) v rámci jednoho
+    kroku nezvyšuje.
+13. **Kamera a dotyk:** shake posouvá, natáčí a oddaluje kameru jako Flame viewfinder; dotyk se ale přepočítává
+    bez shaku (Flame `globalToLocal` ho započítá), takže oblak se při otřesu necuká. Rozdíl je nejvýš 0,35 m.

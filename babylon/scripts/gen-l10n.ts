@@ -15,7 +15,8 @@ export const KEYS = [
   'quality', 'qualityLow', 'qualityMed', 'qualityHigh', 'sound', 'music', 'reducedFlashes', 'debugOverlay',
   'back', 'on', 'off', 'envVacuum', 'envAir', 'envWater', 'envPlasma', 'modPressure', 'modImplosion',
   'modMagnet', 'modGravityWell', 'modChainSpark', 'paletteCyberpunk', 'paletteVaporwave', 'paletteAcid',
-  'paletteMono', 'paletteEmber', 'paletteArctic', 'paletteHoliday',
+  'paletteMono', 'paletteEmber', 'paletteArctic', 'paletteHoliday', 'heatTier1', 'heatTier2', 'heatTier3',
+  'heatTierOverdrive',
 ] as const;
 export const WEB_KEYS = ['webFullGame', 'webPause'] as const;
 
