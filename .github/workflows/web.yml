@@ -9,9 +9,9 @@ name: Web
 on:
   push:
     branches: [master]
-    paths: ['babylon/**', 'docs/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'lib/l10n/*.arb', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
+    paths: ['babylon/**', 'docs/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'lib/l10n/*.arb', 'assets/audio/**', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
   pull_request:
-    paths: ['babylon/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'lib/l10n/*.arb', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
+    paths: ['babylon/**', 'lib/game/sim/**', 'lib/game/tuning.dart', 'lib/game/palette.dart', 'lib/l10n/*.arb', 'assets/audio/**', 'tool/dump_vectors.dart', 'tool/dump_season_vectors.dart', '.github/workflows/web.yml']
   workflow_dispatch:
 
 permissions:

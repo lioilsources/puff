@@ -204,6 +204,15 @@ Map<String, Object?> tuningJson() => {
   'aberrationOver': Tuning.aberrationOver,
   'calmIntensity': Tuning.calmIntensity,
   'tierToastSeconds': Tuning.tierToastSeconds,
+  'boomThreshold': Tuning.boomThreshold,
+  'musicVolume': Tuning.musicVolume,
+  'musicDuck': Tuning.musicDuck,
+  'musicCrossfade': Tuning.musicCrossfade,
+  'musicSkipFade': Tuning.musicSkipFade,
+  'musicDuckFade': Tuning.musicDuckFade,
+  'musicOffFade': Tuning.musicOffFade,
+  'musicToastSeconds': Tuning.musicToastSeconds,
+  'musicToastFade': Tuning.musicToastFade,
   'environments': [for (final e in Environment.presets) envJson(e)],
 };
 
