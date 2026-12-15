@@ -19,7 +19,8 @@ export class Hud {
   private readonly root = byId('hud');
   private readonly score = byId('score');
   private readonly mult = byId('mult');
-  private readonly hp = byId('hp');
+  private readonly status = byId('status');
+  private readonly bar = byId('pressbar');
   private readonly press = byId('press');
   private readonly pause = byId<HTMLButtonElement>('pause');
   private readonly toast = byId('toast');
@@ -46,15 +47,22 @@ export class Hud {
     this.root.hidden = !v;
   }
 
-  update(score: number, multiplier: number, combo: number, hp: number, maxHp: number, pressure: number): void {
-    const key = `${score}|${multiplier}|${combo}|${hp}|${pressure.toFixed(2)}`;
+  /**
+   * hud.dart update/render. [energy] is null without a cloud (no bar); the bar turns from primary
+   * to hazard over the last 40 % of the overpressure fuse. Lives are on the core, not in the HUD.
+   */
+  update(score: number, multiplier: number, combo: number, status: string, energy: number | null, overpressure: number): void {
+    const hot = overpressure > 0.6 ? (overpressure - 0.6) / 0.4 : 0;
+    const key = `${score}|${multiplier}|${combo}|${status}|${energy === null ? '-' : energy.toFixed(3)}|${hot.toFixed(2)}`;
     if (key === this.last) return;
     this.last = key;
     this.score.textContent = String(score);
-    this.mult.textContent = combo > 0 ? `×${multiplier.toFixed(2)}` : '';
-    this.hp.textContent = '●'.repeat(Math.max(0, hp)) + '○'.repeat(Math.max(0, maxHp - hp));
-    this.press.style.transform = `scaleX(${pressure})`;
-    this.press.classList.toggle('hot', pressure > 0.8);
+    this.mult.textContent = combo > 0 ? t('hudCombo', { multiplier: multiplier.toFixed(2), combo }) : '';
+    this.status.textContent = status;
+    this.bar.hidden = energy === null;
+    if (energy === null) return;
+    this.press.style.transform = `scaleX(${Math.min(1, Math.max(0, energy))})`;
+    this.press.style.background = hot > 0 ? `color-mix(in srgb, var(--hazard) ${(hot * 100).toFixed(0)}%, var(--primary))` : '';
   }
 
   /** Announces a new heat tier in the middle of the screen; the first one arrives quietly. */

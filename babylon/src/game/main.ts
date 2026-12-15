@@ -104,6 +104,8 @@ let score = new ScoreModel(T);
 let meshes = new Map<Body, Mesh>();
 let cloud: Cloud | null = null;
 let hp = T.coreHp;
+/** core.dart hitFlash: 1 on a hit, decays at 3/s. */
+let coreFlash = 0;
 let elapsed = 0;
 let phase: Phase = 'menu';
 /** Background and FX clock; stops while paused, like the Flame update. */
@@ -212,6 +214,7 @@ function reset(): void {
   cloud = null;
   pointer = null;
   hp = T.coreHp;
+  coreFlash = 0;
   elapsed = 0;
   maxTier = 0;
   firstCoreHitAt = null;
@@ -319,7 +322,7 @@ function coreHit(s: ShapeData): void {
   firstCoreHitAt ??= elapsed;
   audio.onCoreHit();
   haptics.onCoreHit();
-  view.core.scaling.setAll(1.35);
+  coreFlash = 1;
   fx.onCoreHit(intensity());
   if (!fx.hasPost) hud.flash(0.6 * intensity());
   if (hp <= 0) gameOver();
@@ -427,6 +430,7 @@ function step(dt: number): void {
     score.update(dt);
   }
   clock += dt;
+  coreFlash = Math.max(0, coreFlash - dt * 3);
   haptics.update(dt);
   const heat = heatAt(T.heat, elapsed);
   if (phase === 'playing') maxTier = Math.max(maxTier, tierOf(T.heat, heat));
@@ -598,6 +602,9 @@ if (q.has('debug')) {
     get score() {
       return score.score;
     },
+    get hp() {
+      return hp;
+    },
     end: () => phase === 'playing' && gameOver(),
     /** Jump the run clock ahead (heat, Kolos, volleys) without waiting. */
     skip: (seconds: number) => {
@@ -651,16 +658,15 @@ engine.runRenderLoop(() => {
   for (const [body, mesh] of meshes) {
     const p = body.getPosition();
     view.place(mesh, { x: p.x, y: p.y }, body.getAngle());
-    const d = dataOf(body) as ShapeData;
-    mesh.visibility = 1 - 0.3 * d.hitFlash;
+    view.setShapeFlash(mesh, (dataOf(body) as ShapeData).hitFlash);
   }
-  view.core.scaling.setAll(Math.max(1, view.core.scaling.x - 0.02));
+  view.setCore(clock, coreFlash, hp);
   const c = cloud;
   view.setCloud(c && { pos: c.pos, radius: c.radius, energy: c.charge.energy, overpressure: c.charge.overpressureProgress, drained: c.charge.drainedThisTick, time: c.time, jitter: c.jitter });
   view.setShake(fx.shake.offset, fx.shake.angle, fx.shake.zoom);
   view.setBackground(env.kind, clock, fx.bgFlash, env.windAmplitude === 0 ? 0 : windAt(env, fields.time).x / env.windAmplitude, fields.ripples);
   fx.draw(fields.wells, clock);
-  hud.update(score.score, score.multiplier, score.combo, hp, T.coreHp, c ? c.charge.overpressureProgress : 0);
+  hud.update(score.score, score.multiplier, score.combo, environmentName(env.kind).toLocaleUpperCase(), c ? c.charge.energy : null, c ? c.charge.overpressureProgress : 0);
   const frame = engine.getDeltaTime() / 1000;
   hud.heat(phase === 'playing' ? tierOf(T.heat, heatAt(T.heat, elapsed)) : 0, phase === 'playing', frame);
   audio.updateCharge(phase === 'playing' && c ? c.charge.energy : null);

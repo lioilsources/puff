@@ -17,7 +17,7 @@ export const KEYS = [
   'modMagnet', 'modGravityWell', 'modChainSpark', 'paletteCyberpunk', 'paletteVaporwave', 'paletteAcid',
   'paletteMono', 'paletteEmber', 'paletteArctic', 'paletteHoliday', 'heatTier1', 'heatTier2', 'heatTier3',
   'heatTierOverdrive', 'weekly', 'weeklyDaysLeft', 'weeklyBest', 'achievements', 'share', 'shareText',
-  'haptics', 'nextTrack',
+  'haptics', 'nextTrack', 'hudCombo',
 ] as const;
 /** Web-only strings (l10n/web_*.arb); achievement texts are the App Store Connect ones (store/APP_STORE.md). */
 export const WEB_KEYS = [
