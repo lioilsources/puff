@@ -8,7 +8,7 @@ const appDir = fileURLToPath(new URL('../../lib/l10n/', import.meta.url));
 const webDir = fileURLToPath(new URL('../l10n/', import.meta.url));
 const dst = fileURLToPath(new URL('../src/ui/generated/l10n.ts', import.meta.url));
 
-/** App strings the web shows. Plurals/selects are not supported by ui/l10n.ts, so none are listed. */
+/** App strings the web shows. ui/l10n.ts renders placeholders and plurals; selects are not supported. */
 export const KEYS = [
   'tagline', 'play', 'bestScore', 'environmentTitle', 'modifierTitle', 'paletteTitle', 'settings',
   'paused', 'resume', 'restart', 'menu', 'gameOver', 'newBest', 'gameOverStats', 'gameOverRun', 'again',
@@ -16,9 +16,18 @@ export const KEYS = [
   'back', 'on', 'off', 'envVacuum', 'envAir', 'envWater', 'envPlasma', 'modPressure', 'modImplosion',
   'modMagnet', 'modGravityWell', 'modChainSpark', 'paletteCyberpunk', 'paletteVaporwave', 'paletteAcid',
   'paletteMono', 'paletteEmber', 'paletteArctic', 'paletteHoliday', 'heatTier1', 'heatTier2', 'heatTier3',
-  'heatTierOverdrive',
+  'heatTierOverdrive', 'weekly', 'weeklyDaysLeft', 'weeklyBest', 'achievements', 'share', 'shareText',
+  'haptics', 'nextTrack',
 ] as const;
-export const WEB_KEYS = ['webFullGame', 'webPause'] as const;
+/** Web-only strings (l10n/web_*.arb); achievement texts are the App Store Connect ones (store/APP_STORE.md). */
+export const WEB_KEYS = [
+  'webFullGame', 'webPause', 'webAchievementUnlocked',
+  'achFirstRun', 'achFirstRunDesc', 'achComboX4', 'achComboX4Desc', 'achCombo40', 'achCombo40Desc',
+  'achPerfectRelease', 'achPerfectReleaseDesc', 'achHeat3', 'achHeat3Desc', 'achOverdrive', 'achOverdriveDesc',
+  'achUntouchable', 'achUntouchableDesc', 'achShatter50', 'achShatter50Desc', 'achAllEnvironments',
+  'achAllEnvironmentsDesc', 'achAllModifiers', 'achAllModifiersDesc', 'achAllPalettes', 'achAllPalettesDesc',
+  'achRuns10', 'achRuns10Desc', 'achRuns50', 'achRuns50Desc', 'achWeekly', 'achWeeklyDesc',
+] as const;
 
 type Arb = Record<string, unknown>;
 const read = (path: string): Arb => JSON.parse(readFileSync(path, 'utf8')) as Arb;
@@ -31,7 +40,7 @@ export function renderL10n(): string {
     for (const k of keys) {
       const v = arb[k];
       if (typeof v !== 'string') continue;
-      if (/\{\w+,\s*(plural|select)/.test(v)) throw new Error(`${locale}.${k}: plural/select not supported`);
+      if (/\{\w+,\s*select/.test(v)) throw new Error(`${locale}.${k}: select not supported`);
       (table[locale] ??= {})[k] = v;
     }
   };

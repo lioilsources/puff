@@ -5,6 +5,8 @@ import { t } from './l10n';
 
 const TIER_KEYS: readonly MessageKey[] = ['heatTier1', 'heatTier1', 'heatTier2', 'heatTier3', 'heatTierOverdrive'];
 
+const ACH_SECONDS = 2.6;
+
 export const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 /** Store links: the web is a free demo next to the paid-free store app (plan 06, R4). */
@@ -21,6 +23,11 @@ export class Hud {
   private readonly press = byId('press');
   private readonly pause = byId<HTMLButtonElement>('pause');
   private readonly toast = byId('toast');
+  private readonly track = byId('track');
+  private readonly achToast = byId('achtoast');
+  private trackKey = '';
+  private achQueue: { label: string; title: string }[] = [];
+  private achLeft = 0;
   private last = '';
   /** The heat tier last announced, and how long its name stays up (hud.dart). */
   private tier = 0;
@@ -62,6 +69,44 @@ export class Hud {
     this.toast.textContent = alpha > 0 ? t(TIER_KEYS[Math.min(tier, 4)]) : '';
     this.toast.style.opacity = String(alpha);
     this.toast.classList.toggle('over', tier >= 4);
+  }
+
+  /** jukebox.dart toastText: the title of a freshly started track under the pressure bar. */
+  nowPlaying(text: string, opacity: number): void {
+    const alpha = Math.round(opacity * 6) / 6;
+    const key = text === '' ? '' : `${text}|${alpha}`;
+    if (key === this.trackKey) return;
+    this.trackKey = key;
+    this.track.textContent = text;
+    this.track.style.opacity = String(text === '' ? 0 : alpha);
+  }
+
+  /** Queues unlocked achievements; each shows for ACH_SECONDS above whatever screen is up. */
+  achievements(label: string, titles: readonly string[]): void {
+    for (const title of titles) this.achQueue.push({ label, title });
+  }
+
+  /** Leaving the game-over screen drops what is still queued: that screen lists them anyway. */
+  clearAchievements(): void {
+    this.achQueue = [];
+    this.achLeft = 0;
+    this.achToast.hidden = true;
+  }
+
+  /** Advances the achievement toast; runs every frame, also outside a run. */
+  tick(dt: number): void {
+    if (this.achLeft > 0) {
+      this.achLeft -= dt;
+      if (this.achLeft > 0) return;
+      this.achToast.hidden = true;
+    }
+    const next = this.achQueue.shift();
+    if (!next) return;
+    this.achLeft = ACH_SECONDS;
+    const small = document.createElement('small');
+    small.textContent = next.label;
+    this.achToast.replaceChildren(small, `★ ${next.title}`);
+    this.achToast.hidden = false;
   }
 
   /** Screen flash on a blast; weaker with reduced flashes (calm). */

@@ -2,9 +2,11 @@
 // golden-vector exact) pushes planck.js bodies, strong hits fracture (rules/fracture.ts), shapes
 // hitting the core cost a life. The selected modifier and the environment's forces run in fields.ts,
 // particles, arcs, shake and the post chain in fx.ts; menu, pause, game over and settings are DOM
-// overlays (ui/overlays.ts).
+// overlays (ui/overlays.ts). Sound and music in audio.ts, vibration in haptics.ts; the weekly challenge,
+// achievements (localStorage) and the share card as in the app.
 // URL: ?seed=<n> repeats the spawns, ?env=, ?palette=, ?modifier= override the saved choice for this
-// visit (not saved), ?debug shows fps and body count, ?demo plays by itself (demo.ts).
+// visit (not saved), ?weekly shows the weekly challenge before its launch, ?debug shows fps and body
+// count, ?demo plays by itself, ?demo=<id> one feature of the PORT.md table (demo.ts).
 import { Engine } from '@babylonjs/core/Engines/engine';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Body, Contact } from 'planck';
@@ -13,6 +15,7 @@ import { computeBlast, magnitude, radiusOfEffect } from '../rules/blast';
 import { Charge, PuffEnergyCurve } from '../rules/energy';
 import { FractureRules } from '../rules/fracture';
 import { heatAt, heatLerp, tierOf } from '../rules/heat';
+import { AchievementRules, type AchievementId } from '../rules/achievements';
 import { MODIFIER_KINDS, type ExplosionKind, type ModifierKind } from '../rules/modifier';
 import { gameRandom } from '../rules/random';
 import { ScoreModel } from '../rules/score';
@@ -20,15 +23,20 @@ import { canFracture } from '../rules/shapes';
 import { Spawner } from '../rules/spawner';
 import { blastImpulseScale, blastRadiusScale, environment, tuning as T, windAt, type EnvironmentKind } from '../rules/tuning';
 import type { Vec } from '../rules/vec';
+import { WeeklyChallenge } from '../rules/weekly';
 import { showFps } from '../ui/fps';
 import { PALETTES } from '../ui/generated/palette';
 import { byId, Hud } from '../ui/hud';
-import { locale } from '../ui/l10n';
-import { applyTheme, Overlays, paletteOrDefault } from '../ui/overlays';
-import { ENVIRONMENTS, loadSettings, submitScore, type Settings } from '../ui/settings';
-import { DemoDriver, type Phase } from './demo';
+import { locale, t } from '../ui/l10n';
+import { achievementTitle, applyTheme, availablePalettes, environmentName, modifierName, Overlays, paletteOrDefault, setRemoteConfig, type RunSummary } from '../ui/overlays';
+import { RemoteConfigLoader } from '../ui/remote';
+import { ENVIRONMENTS, loadProgress, loadSettings, saveProgress, submitScore, submitWeekly, weeklyBestFor, type Settings } from '../ui/settings';
+import { shareCard, type ShareResult } from '../ui/share';
+import { GameAudio } from './audio';
+import { DemoDriver, demoScript, type Phase } from './demo';
 import { Fields, type DetonateOptions } from './fields';
 import { Fx, roleForShape } from './fx';
+import { Haptics, hapticsSupported } from './haptics';
 import { addCore, addShape, createWorld, dataOf, type ShapeData } from './physics';
 import { PuffScene } from './scene';
 import '../ui/style.css';
@@ -39,14 +47,27 @@ const seedParam = q.get('seed');
 const seed = seedParam === null ? undefined : Number(seedParam);
 const demo = q.has('demo');
 const settings = loadSettings();
+const progress = loadProgress();
+/** main.dart _rules: six palettes for allPalettes, as the app (the seasonal one is extra). */
+const achievementRules = new AchievementRules(T.comboStep, 6);
+const remote = new RemoteConfigLoader((c) => {
+  setRemoteConfig(c);
+  applySettings(settings);
+  if (phase === 'menu') overlays.refresh();
+});
+setRemoteConfig(remote.config);
+/** main.dart weekly: the week's challenge unless the remote config switched it off; ?weekly previews it. */
+const currentWeek = (): WeeklyChallenge | null => (remote.config.weekly ? WeeklyChallenge.at(Date.now(), q.has('weekly')) : null);
+/** The weekly challenge this run belongs to; null for a free run. */
+let week: WeeklyChallenge | null = null;
 // URL overrides, like the Dart --dart-define preview switches: this visit only, nothing saved.
 const override = {
   env: ENVIRONMENTS.find((e) => e === q.get('env')) ?? null,
   modifier: MODIFIER_KINDS.find((m) => m === q.get('modifier')) ?? null,
   palette: q.get('palette'),
 };
-const envKind = (): EnvironmentKind => override.env ?? settings.environment;
-const modKind = (): ModifierKind => override.modifier ?? settings.modifier;
+const envKind = (): EnvironmentKind => week?.environment ?? override.env ?? settings.environment;
+const modKind = (): ModifierKind => week?.modifier ?? override.modifier ?? settings.modifier;
 const paletteId = (): keyof typeof PALETTES => paletteOrDefault(override.palette ?? settings.palette);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = (): boolean => settings.reducedFlashes || reducedMotion.matches;
@@ -60,6 +81,8 @@ const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil:
 const view = new PuffScene(engine, PALETTES[paletteId()]);
 const fx = new Fx(view.scene, view.camera, PALETTES[paletteId()], engine.webGLVersion > 1, (p) => view.toUv(p), () => view.viewHeight);
 applyTheme(paletteId());
+const audio = new GameAudio(`${import.meta.env.BASE_URL}assets/audio/`);
+const haptics = new Haptics();
 const fractureRules = new FractureRules(T.fractureMaxDepth, T.minFragmentSize);
 const curve = new PuffEnergyCurve(T.tOverpressure, T.easeInDuration);
 
@@ -85,6 +108,12 @@ let elapsed = 0;
 let phase: Phase = 'menu';
 /** Background and FX clock; stops while paused, like the Flame update. */
 let clock = 0;
+// What this run did, for achievements (PuffGame.runRecord).
+let maxTier = 0;
+let firstCoreHitAt: number | null = null;
+let perfectReleases = 0;
+let lastShare: ShareResult | null = null;
+let lastUnlocked: AchievementId[] = [];
 
 const fields = new Fields(
   {
@@ -99,31 +128,58 @@ const fields = new Fields(
     onImpulse: (m) => {
       if (phase === 'playing') score.onImpulse(m);
     },
-    onArc: (points, energy) => fx.onArc(points, energy, env.kind, intensity()),
+    onArc: (points, energy) => {
+      fx.onArc(points, energy, env.kind, intensity());
+      audio.onArc(energy);
+    },
   },
   env,
 );
 
 const hud = new Hud(() => pause());
-const overlays = new Overlays(settings, {
-  play: () => start(),
-  resume: () => resume(),
-  restart: () => start(),
-  menu: () => toMenu(),
-  settingsChanged: (s) => applySettings(s),
-});
+const overlays = new Overlays(
+  settings,
+  {
+    play: () => start(),
+    weekly: (w) => start(w),
+    resume: () => resume(),
+    restart: () => start(week),
+    menu: () => toMenu(),
+    settingsChanged: (s) => applySettings(s),
+    click: () => audio.click(),
+    nextTrack: () => audio.skip(),
+    share: (r) => void share(r),
+  },
+  {
+    weekly: currentWeek,
+    nowPlaying: () => audio.nowPlaying?.title ?? '',
+    hapticsSupported: hapticsSupported(),
+    progress: () => progress,
+  },
+);
+
+/** The run line of the game-over screen, also the detail of the share card. */
+const runLine = (r: RunSummary): string =>
+  t('gameOverRun', { environment: environmentName(r.environment), modifier: modifierName(r.modifier), seconds: r.seconds.toFixed(0) });
+
+async function share(r: RunSummary): Promise<void> {
+  const link = `${location.origin}${location.pathname}`;
+  lastShare = await shareCard(PALETTES[paletteId()], r.score, r.weekly === null ? t('newBest') : t('weekly'), runLine(r), t('shareText', { score: r.score, link }));
+}
 
 function applySettings(s: Settings): void {
-  if (override.env === null && environment(s.environment) !== env) {
-    env = environment(s.environment);
-    if (phase === 'menu') reset();
-  }
+  // A new environment from the menu rebuilds the world; a running (or weekly) run keeps its own.
+  if (phase === 'menu' && environment(envKind()) !== env) reset();
   view.setPalette(PALETTES[paletteId()]);
   fx.setPalette(PALETTES[paletteId()]);
   applyTheme(paletteId());
   applyQuality(s.quality);
   fields.modifier = modKind();
   byId('fps').hidden = !debug();
+  audio.soundEnabled = s.sound;
+  // Scripted demo runs stay without music, as PUFF_DEMO does in the app.
+  audio.musicEnabled = s.music && !demo;
+  haptics.enabled = s.haptics;
 }
 
 function applyQuality(q: Settings['quality']): void {
@@ -135,6 +191,8 @@ function applyQuality(q: Settings['quality']): void {
 
 function setPhase(next: Phase): void {
   phase = next;
+  audio.setPhase(next, env.kind);
+  hud.clearAchievements();
   document.body.dataset.phase = next;
   hud.visible = next === 'playing';
   if (next === 'playing') overlays.show('none');
@@ -147,13 +205,17 @@ function reset(): void {
   env = environment(envKind());
   world = createWorld(env);
   random = gameRandom(seed);
-  spawner = new Spawner(random);
+  // PuffGame.startGame(challenge): the week's spawns come from its own seed.
+  spawner = new Spawner(week ? gameRandom(week.seed) : random);
   score = new ScoreModel(T);
   meshes = new Map();
   cloud = null;
   pointer = null;
   hp = T.coreHp;
   elapsed = 0;
+  maxTier = 0;
+  firstCoreHitAt = null;
+  perfectReleases = 0;
   fields.reset(env);
   fx.reset();
   fields.modifier = modKind();
@@ -161,7 +223,9 @@ function reset(): void {
   world.on('begin-contact', onContact);
 }
 
-function start(): void {
+/** Starts a run; with a challenge it is the week's run (its environment, modifier and spawn seed). */
+function start(challenge: WeeklyChallenge | null = null): void {
+  week = challenge;
   reset();
   setPhase('playing');
 }
@@ -178,6 +242,7 @@ function resume(): void {
 }
 
 function toMenu(): void {
+  week = null;
   reset();
   setPhase('menu');
 }
@@ -186,16 +251,43 @@ function gameOver(): void {
   cloud = null;
   pointer = null;
   const e = envKind();
-  const previous = settings.highScores[e] ?? 0;
-  // ?env= and ?seed= runs are previews; they do not touch the saved bests.
-  const isBest = override.env === null && seed === undefined && !demo && submitScore(settings, e, score.score);
+  const previous = week ? weeklyBestFor(settings, week.id) : settings.highScores[e] ?? 0;
+  // ?env= and ?seed= runs are previews; they do not touch the saved bests. A weekly run has its own best.
+  const counts = override.env === null && seed === undefined && !demo;
+  const isBest = week ? !demo && submitWeekly(settings, week.id, score.score) : counts && submitScore(settings, e, score.score);
+  const now = week ? weeklyBestFor(settings, week.id) : settings.highScores[e] ?? 0;
+  // Achievements: every run but the scripted ones counts, as on the device.
+  const unlocked = demo
+    ? []
+    : achievementRules.record(
+        {
+          environment: e,
+          modifier: modKind(),
+          palette: PALETTES[paletteId()].name,
+          score: score.score,
+          bestCombo: score.bestCombo,
+          maxTier,
+          seconds: elapsed,
+          fractures: score.fractures,
+          perfectReleases,
+          firstCoreHitAt,
+          weekly: week !== null,
+        },
+        progress,
+      );
+  if (!demo) saveProgress(progress);
+  lastUnlocked = unlocked;
+  hud.achievements(t('webAchievementUnlocked'), unlocked.map(achievementTitle));
   phase = 'over';
+  audio.setPhase('over', env.kind);
   document.body.dataset.phase = 'over';
   hud.visible = false;
   overlays.show('over', {
+    weekly: week?.id ?? null,
+    unlocked,
     score: score.score,
     isBest,
-    best: Math.max(previous, settings.highScores[e] ?? 0),
+    best: Math.max(previous, now),
     bestCombo: score.bestCombo,
     displaced: score.bodiesDisplaced,
     broken: score.fractures,
@@ -224,6 +316,9 @@ function coreHit(s: ShapeData): void {
   s.dead = true;
   if (phase !== 'playing') return;
   hp -= 1;
+  firstCoreHitAt ??= elapsed;
+  audio.onCoreHit();
+  haptics.onCoreHit();
   view.core.scaling.setAll(1.35);
   fx.onCoreHit(intensity());
   if (!fx.hasPost) hud.flash(0.6 * intensity());
@@ -276,6 +371,8 @@ function detonateAt(origin: Vec, energy: number, kind: ExplosionKind, o: Detonat
     if (magnitude(r) > data.spec.breakThreshold && canFracture(data.spec)) data.pendingFracture = r.impulse;
   }
   if (phase === 'playing') score.onBlast();
+  audio.onExplosion(kind, energy, env.kind, heat);
+  haptics.onExplosion(kind, energy, heat);
   fx.onExplosion(origin, energy, kind, radius, { heat, intensity: intensity(), calm: calm() });
   // Without the post chain (low quality) the flash falls back to the DOM overlay.
   if (kind !== 'fizzle' && !fx.hasPost) hud.flash(intensity());
@@ -299,6 +396,8 @@ function fractures(): void {
     const w = body.getAngularVelocity();
     remove(body);
     if (phase === 'playing') score.onFracture();
+    audio.onFracture();
+    haptics.onFracture();
     const dust = res.dust.map((d) => {
       const o = rot(d, angle);
       return { x: pos.x + o.x, y: pos.y + o.y };
@@ -328,7 +427,9 @@ function step(dt: number): void {
     score.update(dt);
   }
   clock += dt;
+  haptics.update(dt);
   const heat = heatAt(T.heat, elapsed);
+  if (phase === 'playing') maxTier = Math.max(maxTier, tierOf(T.heat, heat));
   const alive = shapes();
   const requests = spawner.update(dt, { heat, tier: tierOf(T.heat, heat), world: view.world, alive: alive.length, env });
   for (const s of requests) spawn(s.spec, s.position, s.velocity, s.angle, s.angularVelocity, 0, s.fractureDepth ?? null);
@@ -387,6 +488,7 @@ function release(): void {
   const c = cloud;
   if (!c) return;
   cloud = null;
+  if (phase === 'playing' && AchievementRules.isPerfect(c.charge.energy, c.charge.overpressured)) perfectReleases++;
   fields.release(c.pos, c.charge.releaseEnergy(), c.charge.overpressured);
 }
 
@@ -413,6 +515,8 @@ const up = (e: PointerEvent): void => {
 };
 canvas.addEventListener('pointerup', up);
 canvas.addEventListener('pointercancel', up);
+// Browsers start audio only inside a user gesture: the first press anywhere (PLAY at the latest).
+for (const type of ['pointerdown', 'keydown', 'click'] as const) window.addEventListener(type, () => audio.unlock(), { capture: true });
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' && e.key !== 'p' && e.key !== 'P') return;
   if (phase === 'playing') pause();
@@ -421,8 +525,10 @@ window.addEventListener('keydown', (e) => {
 // Switching tabs or apps pauses, as the Flutter app does on lifecycle pause.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
+  audio.suspend(document.hidden);
 });
 
+const cycle = <V>(values: readonly V[], current: V): V => values[(values.indexOf(current) + 1) % values.length];
 const driver = demo
   ? new DemoDriver(
       {
@@ -432,7 +538,12 @@ const driver = demo
         get world() {
           return view.world;
         },
-        start,
+        start: () => start(),
+        startWeekly: () => {
+          const w = currentWeek() ?? WeeklyChallenge.at(Date.now(), true);
+          if (w) start(w);
+          return w !== null;
+        },
         down: (p) => {
           if (phase === 'playing') down(p);
         },
@@ -440,8 +551,26 @@ const driver = demo
           if (cloud) cloud.target = p;
         },
         up: release,
+        shapes: () => shapes().map(([b]) => ({ x: b.getPosition().x, y: b.getPosition().y })),
+        skip: (seconds) => {
+          elapsed += seconds;
+        },
+        // The cycling scripts switch through the URL overrides: nothing is saved.
+        nextModifier: () => {
+          override.modifier = cycle(MODIFIER_KINDS, modKind());
+          fields.modifier = modKind();
+        },
+        nextEnvironment: () => {
+          override.env = cycle(ENVIRONMENTS, envKind());
+          start(week);
+        },
+        nextPalette: () => {
+          override.palette = cycle(availablePalettes(), paletteId());
+          applySettings(settings);
+        },
       },
       gameRandom(seed === undefined ? undefined : seed + 1),
+      demoScript(q.get('demo')),
     )
   : null;
 
@@ -483,11 +612,35 @@ if (q.has('debug')) {
     get kolos() {
       return shapes().filter(([, d]) => d.maxDepth === T.kolosFractureDepth && d.generation === 0).length;
     },
+    get weekly() {
+      return week?.id ?? null;
+    },
+    /** Shape positions as fractions of the canvas, to aim real pointer presses at. */
+    get targets() {
+      return shapes().map(([b]) => ({ x: b.getPosition().x / view.world.x + 0.5, y: b.getPosition().y / view.world.y + 0.5 }));
+    },
+    get progress() {
+      return progress;
+    },
+    get unlocked() {
+      return lastUnlocked;
+    },
+    get share() {
+      return lastShare;
+    },
+    get audio() {
+      return { sound: audio.sound, music: audio.playsSting, track: audio.nowPlaying?.id ?? null };
+    },
+    /** A perfect release for the achievement checks, as if the player had held to full charge. */
+    perfect: () => {
+      if (phase === 'playing') perfectReleases++;
+    },
   };
 }
 
 let acc = 0;
 let firstFrame = true;
+let shownTrack = '';
 engine.runRenderLoop(() => {
   acc = Math.min(acc + engine.getDeltaTime() / 1000, 0.25);
   while (acc >= STEP) {
@@ -508,11 +661,26 @@ engine.runRenderLoop(() => {
   view.setBackground(env.kind, clock, fx.bgFlash, env.windAmplitude === 0 ? 0 : windAt(env, fields.time).x / env.windAmplitude, fields.ripples);
   fx.draw(fields.wells, clock);
   hud.update(score.score, score.multiplier, score.combo, hp, T.coreHp, c ? c.charge.overpressureProgress : 0);
-  hud.heat(phase === 'playing' ? tierOf(T.heat, heatAt(T.heat, elapsed)) : 0, phase === 'playing', engine.getDeltaTime() / 1000);
+  const frame = engine.getDeltaTime() / 1000;
+  hud.heat(phase === 'playing' ? tierOf(T.heat, heatAt(T.heat, elapsed)) : 0, phase === 'playing', frame);
+  audio.updateCharge(phase === 'playing' && c ? c.charge.energy : null);
+  audio.update(frame);
+  hud.nowPlaying(phase === 'playing' ? audio.toastText : '', audio.toastOpacity);
+  const track = audio.nowPlaying?.id ?? '';
+  if (track !== shownTrack) {
+    shownTrack = track;
+    overlays.nowPlaying();
+  }
+  hud.tick(frame);
   view.scene.render();
   if (debug()) showFps(byId('fps'), engine.getFps());
   if (firstFrame) {
     firstFrame = false;
     (window as unknown as { __firstFrameMs: number }).__firstFrameMs = performance.now();
+    // Nothing that is not needed for the first frame loads before it.
+    setTimeout(() => {
+      audio.prefetch();
+      void remote.refresh();
+    }, 0);
   }
 });

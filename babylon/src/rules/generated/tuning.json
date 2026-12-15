@@ -119,6 +119,15 @@
  "aberrationOver": 0.012,
  "calmIntensity": 0.3,
  "tierToastSeconds": 1.5,
+ "boomThreshold": 0.9,
+ "musicVolume": 0.55,
+ "musicDuck": 0.5,
+ "musicCrossfade": 1.5,
+ "musicSkipFade": 0.8,
+ "musicDuckFade": 0.3,
+ "musicOffFade": 0.5,
+ "musicToastSeconds": 3.0,
+ "musicToastFade": 0.6,
  "environments": [
   {
    "kind": "vacuum",
