@@ -3,11 +3,13 @@
 Webový klient Puffu v TypeScriptu nad Babylon.js a planck.js. Zdroj pravdy je Flutter appka v kořeni repa
 (simulace v `lib/game/sim/`, konstanty v `lib/game/tuning.dart`). Plán: `DevConventions/Prompts/06-PLAN-babylon-web.md`
 (vlna 2, řádek Puff), kostra ze šablony `DevConventions/templates/babylon`, vzor: Kačeny (`Kaceny/babylon`).
-Stav: **F3**: F1 (všechny čisté moduly `lib/game/sim/` s TS portem a zlatými vektory), menu, pauza,
+Stav: **port hotový** (F4, 15. 12. 2026): všechno, co hráč v appce vidí, je na webu, rozdíly jsou vědomé a vypsané
+v Odchylkách. Postup: F1 (všechny čisté moduly `lib/game/sim/` s TS portem a zlatými vektory), menu, pauza,
 konec hry, nastavení v `localStorage`, modifikátory a síly prostředí ve fyzice, `?demo` (F2 část 1); částice, oblouky,
 rázové vlny, shake, bloom s aberací, shader pozadí a oblaku, Kolos a salvy, heat toast (F2 část 2); zvuk a hudba
-(Web Audio), vibrace, týdenní výzva, achievementy, sdílecí karta, vzdálený config sezón, `?demo=<id>` po funkcích (F3).
-Zbývá: vlastní výplň tvarů a jádro se segmenty životů (vzhled, P2), měření na telefonu. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
+(Web Audio), vibrace, týdenní výzva, achievementy, sdílecí karta, vzdálený config sezón, `?demo=<id>` po funkcích (F3);
+výplň tvarů se zábleskem po zásahu, jádro s pulzem a segmenty životů, HUD rozložený jako v appce, ikona (F4).
+Zbývá jen měření na telefonu. Hostování: GitHub Pages repa, hra pod `/play/`, `docs/` (index, privacy, support, terms)
 zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá hra s odkazy na App Store a Google Play.
 
 ## Úrovně parity
@@ -57,13 +59,13 @@ zůstává v kořeni. Web je demo vedle appky v obchodech (plán 06, R4): celá 
 |---|---|---|---|
 | `puff_game.dart` | 587 | `game/main.ts` (fáze menu/hra/pauza/konec, výbuch, jádro, FX, `intensity`, týdenní běh, `runRecord`) | F3 |
 | `components/spawner.dart` | 208 | `rules/spawner.ts` (čistý) | F0 běžné spawny; Kolos a salvy F2 (unit testy, ne vektory: Odchylky 12) |
-| `components/shape_body.dart` | 194 | `game/physics.ts` + `game/scene.ts` | F0 (obrys, kovový vnitřní obrys, záblesk) |
+| `components/shape_body.dart` | 194 | `game/physics.ts` + `game/scene.ts` | F0 obrys a kovový vnitřní obrys; F4 výplň (alfa 0,10 + 0,5 × záblesk) a obrys do `glow` po zásahu, záblesk v 5 stupních sdílených materiálů |
 | `components/cloud.dart` | 157 | `game/main.ts` (nabíjení, odsávání, zpoždění, chvění) + `scene.ts` (shader `cloud.frag`) | F2 |
-| `components/core.dart` | 86 | `physics.ts` (senzor) + `scene.ts` | F0 |
-| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ (skóre, combo, životy, tlak), F2 tlačítko pauzy a heat toast, F3 název skladby a toast achievementu |
+| `components/core.dart` | 86 | `physics.ts` (senzor) + `scene.ts` `setCore` | F4: pulzující disk, vnitřní kruh, segmenty životů (mezera 0,18 rad, od 12 hodin), červený záblesk po zásahu |
+| `components/hud.dart` | 174 | `ui/hud.ts` | F0 základ, F2 tlačítko pauzy a heat toast, F3 název skladby a toast achievementu; F4 rozložení jako appka: skóre uprostřed nahoře, pod ním `hudCombo`, prostředí vlevo, lišta nabití dole (do `hazard` v posledních 40 % pojistky), životy jen na jádře |
 | `components/background.dart` | 93 | `scene.ts` `setBackground` (shader `background.frag`: hvězdy, opar s větrem, kaustiky s vlnami, plazma se záblesky) | F2 |
 | `components/touch_layer.dart`, `input/touch_controller.dart` | 106 | `main.ts` (pointer events) | F0 |
-| `components/debug_overlay.dart` | 70 | `?debug` nebo nastavení | F0 jen FPS |
+| `components/debug_overlay.dart` | 70 | `?debug` nebo nastavení | F0 jen FPS (Odchylky 20) |
 | `physics/explosion.dart` | 89 | `main.ts` `detonateAt()` (směr, násobič, filtr) | F2 |
 | `physics/fracture.dart` | 112 | `main.ts` `fractures()` | F2 (rozpočet `deepFractureBodies`, prach jako částice) |
 | `physics/force_fields.dart`, `modifiers.dart` | 273 | `game/fields.ts` | F2: pět modifikátorů, studny, vítr, vlny, plazmové oblouky |
@@ -146,9 +148,9 @@ přepínají za běhu, `heat` přeskočí 150 s, `weekly` hraje týdenní výzvu
 |---|---|---|
 | `assets/audio/music/` (10 skladeb OGG) | 24 MB | F3: stream jen hrající skladby, až po prvním gestu |
 | `assets/audio/*.wav` (21 SFX) | 1,2 MB | F3: stažené po prvním snímku, dekódované po prvním gestu |
-| `assets/icon/` | 6,9 MB | ne (PWA ikona v F4 z `docs/icon.png`) |
+| `assets/icon/` | 6,9 MB | ne; favicon a ikona na plochu z `docs/icon.png` (25 kB, F4) |
 | `shaders/` | 32 kB | ne, přepsané do `game/shaders.ts` (F2) |
-| tvary, oblak, jádro | kód | F0, výchozí |
+| tvary, oblak, jádro | kód | F0 obrysy, F2 oblak, F4 výplň a jádro |
 
 `npm run assets` kopíruje před buildem, v gitu je jen Flutter kopie. Build F3: 1,8 MB kód (gzip ≈ 0,4 MB) + 25 MB
 zvuku, který se do prvního snímku nestahuje.
@@ -216,3 +218,7 @@ GitHub Pages posílá gzip, takže na Pages bude Babylon stahovat zhruba čtvrti
 19. **Sdílení:** odkaz ve sdíleném textu vede na webovou hru (adresa stránky bez parametrů), ne do obchodu podle
     platformy. Kde prohlížeč neumí sdílet soubor, karta se stáhne jako PNG a text jde do schránky. Náhoda karty je
     `gameRandom(score)`, takže tahy se liší od `dart:math Random(score)`, tvar karty je stejný.
+20. **Ladicí panel:** `debug_overlay.dart` (FPS, těla, částice, oblak, konstanty výbuchu, heat) je na webu jen FPS v `?debug`; je to nástroj
+    pro vývoj, hráč ho neuvidí. `PUFF_ENDLESS` (nekonečný běh pro natáčení) web nemá, videa točí `?demo=<id>`.
+21. **Psaní zprava doleva:** HUD drží prostředí na začátku řádku přes `inset-inline-start`, ale stránka `dir="rtl"`
+    pro arabštinu, hebrejštinu a urdštinu nenastavuje, takže menu i HUD zůstávají zleva doprava. Texty jsou přeložené.

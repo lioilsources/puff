@@ -6,12 +6,16 @@
   <meta name="theme-color" content="#07060F">
   <meta name="description" content="Puff — podrž, táhni, pusť. Neonová fyzikální hra v prohlížeči.">
   <title>Puff</title>
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="hud" hidden>
-    <div id="top" class="hud"><span id="hp"></span><span><span id="mult"></span><span id="score">0</span></span></div>
-    <div id="pressbar" class="hud"><div id="press"></div></div>
+    <div id="status" class="hud"></div>
+    <div id="score" class="hud">0</div>
+    <div id="mult" class="hud"></div>
+    <div id="pressbar" class="hud" hidden><div id="press"></div></div>
     <button id="pause" type="button"><span></span><span></span></button>
     <div id="toast" class="hud" aria-live="polite"></div>
     <div id="track" class="hud"></div>
