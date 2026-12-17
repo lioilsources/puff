@@ -17,6 +17,7 @@ import 'app/remote_config.dart';
 import 'app/review_policy.dart';
 import 'app/settings.dart';
 import 'app/telemetry.dart';
+import 'l10n/resolve_locale.dart';
 import 'l10n/app_localizations.dart';
 import 'game/palette.dart';
 import 'game/puff_game.dart';
@@ -36,7 +37,7 @@ Future<void> main() async {
   final telemetry = PuffTelemetry();
   // The language MaterialApp will pick, for the events sent before the
   // first frame; the widget layer keeps it current afterwards.
-  setTelemetryLocale(basicLocaleListResolution(
+  setTelemetryLocale(resolveLocale(
     WidgetsBinding.instance.platformDispatcher.locales,
     AppLocalizations.supportedLocales,
   ));
@@ -297,6 +298,7 @@ class _PuffAppState extends State<PuffApp> {
       title: 'Puff',
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveLocale,
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true),
       home: Scaffold(

@@ -1,0 +1,608 @@
+{
+ "cases": [
+  {
+   "in": {
+    "body": "",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "not json",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "[]",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"weekly\": false}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": false,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"weekly\": \"no\", \"seasons\": \"x\"}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Holiday\", \"enabled\": false}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 1,
+    "at": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Holiday\", \"from\": \"2027-02-01\", \"until\": \"2027-02-10\"}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 1,
+    "at": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Holiday\", \"colors\": {\"bg\": \"#000000\", \"bgAlt\": \"#111111\", \"primary\": \"#FF0000\", \"secondary\": \"#00FF00\", \"accent\": \"#0000FF\", \"hazard\": \"#FFFF00\", \"glow\": \"FFFFFF\"}}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 1,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff000000 ff111111 ffff0000 ff00ff00 ff0000ff ffffff00 ffffffff"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff000000 ff111111 ffff0000 ff00ff00 ff0000ff ffffff00 ffffffff"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff000000 ff111111 ffff0000 ff00ff00 ff0000ff ffffff00 ffffffff"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Spring\", \"from\": \"2027-03-20\", \"until\": \"2027-04-10\", \"colors\": {\"bg\": \"#05110A\", \"bgAlt\": \"#0B2416\", \"primary\": \"#7CFFB2\", \"secondary\": \"#FF8AD8\", \"accent\": \"#FFF27A\", \"hazard\": \"#FF5A3C\", \"glow\": \"#C9FFE0\"}}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 1,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [
+      {
+       "name": "Spring",
+       "colors": "ff05110a ff0b2416 ff7cffb2 ffff8ad8 fffff27a ffff5a3c ffc9ffe0"
+      }
+     ],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Spring\", \"from\": \"2027-03-20\", \"until\": \"2027-04-10\"}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Spring\", \"colors\": {\"bg\": \"#05110A\"}}, {\"name\": \"\"}, 5, null, {\"name\": \"Summer\", \"from\": \"2027-06-01T10:00:00\", \"until\": \"2027-07-01\", \"colors\": {\"bg\": \"#000000\", \"bgAlt\": \"#111111\", \"primary\": \"#FF0000\", \"secondary\": \"#00FF00\", \"accent\": \"#0000FF\", \"hazard\": \"#FFFF00\", \"glow\": \"#zzzzzz\"}}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 0,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "in": {
+    "body": "{\"seasons\": [{\"name\": \"Autumn\", \"from\": \"2027-09-01\", \"until\": \"2027-10-01\", \"enabled\": false, \"colors\": {\"bg\": \"#000000\", \"bgAlt\": \"#111111\", \"primary\": \"#FF0000\", \"secondary\": \"#00FF00\", \"accent\": \"#0000FF\", \"hazard\": \"#FFFF00\", \"glow\": \"#ABCDEF\"}}, {\"name\": \"Holiday\", \"until\": \"2027-01-01\"}]}",
+    "dates": [
+     1796083140000,
+     1796083200000,
+     1798718400000,
+     1799279940000,
+     1799280000000,
+     1801785600000,
+     1805500800000,
+     1807315200000,
+     1813017600000,
+     1820966400000
+    ]
+   },
+   "out": {
+    "weekly": true,
+    "seasons": 2,
+    "at": [
+     [],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [
+      {
+       "name": "Holiday",
+       "colors": "ff03100a ff0a2216 ffff2e4d ff3dff8f ffffd45c ffff6a00 fff2fff8"
+      }
+     ],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  }
+ ]
+}

@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "npm run assets",
     "dev": "vite",
-    "gen": "tsx scripts/gen-palette.ts",
+    "gen": "tsx scripts/gen-palette.ts && tsx scripts/gen-l10n.ts",
     "assets": "tsx scripts/copy-assets.ts",
     "prebuild": "npm run assets",
     "build": "tsc --noEmit && vite build",

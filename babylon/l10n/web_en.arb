@@ -1,0 +1,46 @@
+{
+  "@@locale": "en",
+  "webFullGame": "Full game:",
+  "@webFullGame": {
+    "description": "Before the App Store / Google Play links on the web demo."
+  },
+  "webPause": "Pause",
+  "@webPause": {
+    "description": "Accessible label of the pause button in the web HUD."
+  },
+  "webAchievementUnlocked": "ACHIEVEMENT",
+  "@webAchievementUnlocked": {
+    "description": "Label above the name of an achievement unlocked at the end of a run."
+  },
+  "achFirstRun": "First Puff",
+  "@achFirstRun": {
+    "description": "Achievement titles and their *Desc lines mirror the App Store Connect texts in store/APP_STORE.md."
+  },
+  "achFirstRunDesc": "Finish your first run.",
+  "achComboX4": "Maxed Out",
+  "achComboX4Desc": "Push the combo multiplier to x4.",
+  "achCombo40": "Chain Reaction",
+  "achCombo40Desc": "Reach a 40-hit combo.",
+  "achPerfectRelease": "Perfect Pressure",
+  "achPerfectReleaseDesc": "Release a fully charged cloud without overcharging it.",
+  "achHeat3": "Heat III",
+  "achHeat3Desc": "Last until HEAT III.",
+  "achOverdrive": "Overdrive",
+  "achOverdriveDesc": "Last until OVERDRIVE.",
+  "achUntouchable": "Untouchable",
+  "achUntouchableDesc": "Keep the core untouched for the first 60 seconds.",
+  "achShatter50": "Shatterer",
+  "achShatter50Desc": "Break 50 shapes in one run.",
+  "achAllEnvironments": "World Tour",
+  "achAllEnvironmentsDesc": "Finish a run in Vacuum, Air, Water and Plasma.",
+  "achAllModifiers": "Toolkit",
+  "achAllModifiersDesc": "Finish a run with every modifier.",
+  "achAllPalettes": "Color Theory",
+  "achAllPalettesDesc": "Finish runs in six different palettes.",
+  "achRuns10": "Regular",
+  "achRuns10Desc": "Finish 10 runs.",
+  "achRuns50": "Devoted",
+  "achRuns50Desc": "Finish 50 runs.",
+  "achWeekly": "Weekly Contender",
+  "achWeeklyDesc": "Finish a weekly challenge run."
+}
