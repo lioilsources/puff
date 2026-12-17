@@ -206,5 +206,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String get reducedFlashes => 'MENYS FLASHOS';
 
   @override
+  String get anonymousStats => 'ESTADÍSTIQUES ANÒNIMES';
+
+  @override
   String get paletteHoliday => 'Festiu';
 }

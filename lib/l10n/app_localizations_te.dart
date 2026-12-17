@@ -206,5 +206,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reducedFlashes => 'తక్కువ మెరుపులు';
 
   @override
+  String get anonymousStats => 'అనామక గణాంకాలు';
+
+  @override
   String get paletteHoliday => 'పండుగ';
 }

@@ -206,5 +206,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get reducedFlashes => 'FÆRRE BLIK';
 
   @override
+  String get anonymousStats => 'ANONYM STATISTIK';
+
+  @override
   String get paletteHoliday => 'Højtid';
 }

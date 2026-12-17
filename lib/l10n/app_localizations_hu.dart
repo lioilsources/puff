@@ -206,5 +206,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reducedFlashes => 'KEVESEBB VILLANÁS';
 
   @override
+  String get anonymousStats => 'NÉVTELEN STATISZTIKA';
+
+  @override
   String get paletteHoliday => 'Ünnepi';
 }

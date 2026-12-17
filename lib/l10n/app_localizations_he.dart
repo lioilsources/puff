@@ -207,5 +207,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reducedFlashes => 'פחות הבזקים';
 
   @override
+  String get anonymousStats => 'סטטיסטיקה אנונימית';
+
+  @override
   String get paletteHoliday => 'חג';
 }

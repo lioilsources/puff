@@ -206,5 +206,8 @@ class AppLocalizationsPa extends AppLocalizations {
   String get reducedFlashes => 'ਘੱਟ ਚਮਕ';
 
   @override
+  String get anonymousStats => 'ਗੁਮਨਾਮ ਅੰਕੜੇ';
+
+  @override
   String get paletteHoliday => 'ਤਿਉਹਾਰ';
 }

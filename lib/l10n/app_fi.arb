@@ -58,5 +58,6 @@
   "share": "JAA",
   "shareText": "Uusi ennätykseni Puffissa: {score}. Pystytkö voittamaan? {link}",
   "reducedFlashes": "VÄHEMMÄN VÄLÄHDYKSIÄ",
+  "anonymousStats": "ANONYYMIT TILASTOT",
   "paletteHoliday": "Juhla"
 }

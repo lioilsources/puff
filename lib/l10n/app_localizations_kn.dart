@@ -206,5 +206,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get reducedFlashes => 'ಕಡಿಮೆ ಮಿನುಗು';
 
   @override
+  String get anonymousStats => 'ಅನಾಮಧೇಯ ಅಂಕಿಅಂಶಗಳು';
+
+  @override
   String get paletteHoliday => 'ಹಬ್ಬ';
 }

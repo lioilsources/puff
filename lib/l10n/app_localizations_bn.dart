@@ -206,5 +206,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reducedFlashes => 'কম ঝলকানি';
 
   @override
+  String get anonymousStats => 'বেনামী পরিসংখ্যান';
+
+  @override
   String get paletteHoliday => 'উৎসব';
 }

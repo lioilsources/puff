@@ -206,5 +206,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get reducedFlashes => 'குறைந்த மின்னல்';
 
   @override
+  String get anonymousStats => 'அநாமதேய புள்ளிவிவரங்கள்';
+
+  @override
   String get paletteHoliday => 'விழாக்காலம்';
 }

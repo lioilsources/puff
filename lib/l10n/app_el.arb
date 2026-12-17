@@ -58,5 +58,6 @@
   "share": "ΚΟΙΝΟΠΟΙΗΣΗ",
   "shareText": "Το νέο μου ρεκόρ στο Puff: {score}. Μπορείς να το ξεπεράσεις; {link}",
   "reducedFlashes": "ΛΙΓΟΤΕΡΑ ΦΛΑΣ",
+  "anonymousStats": "ΑΝΩΝΥΜΑ ΣΤΑΤΙΣΤΙΚΑ",
   "paletteHoliday": "Γιορτινή"
 }

@@ -58,5 +58,6 @@
   "share": "DELI",
   "shareText": "Moj nov rekord v Puff: {score}. Ga lahko premagaš? {link}",
   "reducedFlashes": "MANJ BLISKOV",
+  "anonymousStats": "ANONIMNA STATISTIKA",
   "paletteHoliday": "Praznična"
 }

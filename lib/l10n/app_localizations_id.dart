@@ -206,5 +206,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get reducedFlashes => 'KURANGI KEDIP';
 
   @override
+  String get anonymousStats => 'STATISTIK ANONIM';
+
+  @override
   String get paletteHoliday => 'Liburan';
 }

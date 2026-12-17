@@ -58,5 +58,6 @@
   "share": "PODIJELI",
   "shareText": "Moj novi rekord u Puffu: {score}. Možeš li ga srušiti? {link}",
   "reducedFlashes": "MANJE BLJESKOVA",
+  "anonymousStats": "ANONIMNA STATISTIKA",
   "paletteHoliday": "Blagdanska"
 }

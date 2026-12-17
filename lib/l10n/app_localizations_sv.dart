@@ -206,5 +206,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get reducedFlashes => 'FÄRRE BLIXTAR';
 
   @override
+  String get anonymousStats => 'ANONYM STATISTIK';
+
+  @override
   String get paletteHoliday => 'Högtid';
 }

@@ -206,5 +206,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get reducedFlashes => 'VÄHEMMÄN VÄLÄHDYKSIÄ';
 
   @override
+  String get anonymousStats => 'ANONYYMIT TILASTOT';
+
+  @override
   String get paletteHoliday => 'Juhla';
 }

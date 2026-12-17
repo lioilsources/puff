@@ -206,5 +206,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get reducedFlashes => 'ΛΙΓΟΤΕΡΑ ΦΛΑΣ';
 
   @override
+  String get anonymousStats => 'ΑΝΩΝΥΜΑ ΣΤΑΤΙΣΤΙΚΑ';
+
+  @override
   String get paletteHoliday => 'Γιορτινή';
 }

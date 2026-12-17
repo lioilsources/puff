@@ -206,5 +206,8 @@ class AppLocalizationsGu extends AppLocalizations {
   String get reducedFlashes => 'ઓછી ઝળહળાટ';
 
   @override
+  String get anonymousStats => 'અનામી આંકડા';
+
+  @override
   String get paletteHoliday => 'તહેવાર';
 }

@@ -206,5 +206,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reducedFlashes => 'ลดแสงวาบ';
 
   @override
+  String get anonymousStats => 'สถิติแบบไม่ระบุตัวตน';
+
+  @override
   String get paletteHoliday => 'เทศกาล';
 }

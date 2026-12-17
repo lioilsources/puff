@@ -58,5 +58,6 @@
   "share": "MEGOSZTÁS",
   "shareText": "Új rekordom a Puffban: {score}. Meg tudod verni? {link}",
   "reducedFlashes": "KEVESEBB VILLANÁS",
+  "anonymousStats": "NÉVTELEN STATISZTIKA",
   "paletteHoliday": "Ünnepi"
 }

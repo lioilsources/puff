@@ -206,5 +206,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reducedFlashes => 'कम चमक';
 
   @override
+  String get anonymousStats => 'गुमनाम आँकड़े';
+
+  @override
   String get paletteHoliday => 'त्योहार';
 }

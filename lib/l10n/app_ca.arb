@@ -58,5 +58,6 @@
   "share": "COMPARTEIX",
   "shareText": "El meu nou rècord a Puff: {score}. El pots superar? {link}",
   "reducedFlashes": "MENYS FLASHOS",
+  "anonymousStats": "ESTADÍSTIQUES ANÒNIMES",
   "paletteHoliday": "Festiu"
 }

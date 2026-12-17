@@ -58,5 +58,6 @@
   "share": "分享",
   "shareText": "我在 Puff 中的新纪录：{score}。你能超越吗？{link}",
   "reducedFlashes": "减少闪光",
+  "anonymousStats": "匿名统计",
   "paletteHoliday": "节日"
 }

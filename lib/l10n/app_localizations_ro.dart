@@ -207,5 +207,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get reducedFlashes => 'MAI PUȚINE FLASH-URI';
 
   @override
+  String get anonymousStats => 'STATISTICI ANONIME';
+
+  @override
   String get paletteHoliday => 'Sărbători';
 }

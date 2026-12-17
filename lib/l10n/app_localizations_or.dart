@@ -206,5 +206,8 @@ class AppLocalizationsOr extends AppLocalizations {
   String get reducedFlashes => 'କମ୍ ଝଲକ';
 
   @override
+  String get anonymousStats => 'ବେନାମୀ ପରିସଂଖ୍ୟାନ';
+
+  @override
   String get paletteHoliday => 'ଉତ୍ସବ';
 }

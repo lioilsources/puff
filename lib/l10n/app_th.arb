@@ -58,5 +58,6 @@
   "share": "แชร์",
   "shareText": "สถิติใหม่ของฉันใน Puff: {score} คุณทำลายได้ไหม {link}",
   "reducedFlashes": "ลดแสงวาบ",
+  "anonymousStats": "สถิติแบบไม่ระบุตัวตน",
   "paletteHoliday": "เทศกาล"
 }

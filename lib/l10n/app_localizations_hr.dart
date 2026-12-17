@@ -207,5 +207,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reducedFlashes => 'MANJE BLJESKOVA';
 
   @override
+  String get anonymousStats => 'ANONIMNA STATISTIKA';
+
+  @override
   String get paletteHoliday => 'Blagdanska';
 }

@@ -206,5 +206,8 @@ class AppLocalizationsMl extends AppLocalizations {
   String get reducedFlashes => 'കുറഞ്ഞ മിന്നൽ';
 
   @override
+  String get anonymousStats => 'അജ്ഞാത സ്ഥിതിവിവരക്കണക്കുകൾ';
+
+  @override
   String get paletteHoliday => 'ഉത്സവം';
 }

@@ -208,5 +208,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reducedFlashes => 'МЕНШЕ СПАЛАХІВ';
 
   @override
+  String get anonymousStats => 'АНОНІМНА СТАТИСТИКА';
+
+  @override
   String get paletteHoliday => 'Святкова';
 }

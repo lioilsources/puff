@@ -206,5 +206,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reducedFlashes => 'KURANGKAN KILATAN';
 
   @override
+  String get anonymousStats => 'STATISTIK TANPA NAMA';
+
+  @override
   String get paletteHoliday => 'Perayaan';
 }

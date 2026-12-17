@@ -207,5 +207,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reducedFlashes => 'MENEJ BLESKOV';
 
   @override
+  String get anonymousStats => 'ANONYMNÉ ŠTATISTIKY';
+
+  @override
   String get paletteHoliday => 'Sviatočná';
 }

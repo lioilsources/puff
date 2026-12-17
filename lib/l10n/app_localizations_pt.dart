@@ -206,6 +206,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reducedFlashes => 'MENOS FLASHES';
 
   @override
+  String get anonymousStats => 'ESTATÍSTICAS ANÔNIMAS';
+
+  @override
   String get paletteHoliday => 'Festas';
 }
 
@@ -411,6 +414,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get reducedFlashes => 'MENOS FLASHES';
 
   @override
+  String get anonymousStats => 'ESTATÍSTICAS ANÔNIMAS';
+
+  @override
   String get paletteHoliday => 'Festas';
 }
 
@@ -614,6 +620,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get reducedFlashes => 'MENOS CLARÕES';
+
+  @override
+  String get anonymousStats => 'ESTATÍSTICAS ANÓNIMAS';
 
   @override
   String get paletteHoliday => 'Festiva';

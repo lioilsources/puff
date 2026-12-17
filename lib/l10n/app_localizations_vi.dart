@@ -206,5 +206,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reducedFlashes => 'GIẢM NHẤP NHÁY';
 
   @override
+  String get anonymousStats => 'THỐNG KÊ ẨN DANH';
+
+  @override
   String get paletteHoliday => 'Lễ hội';
 }

@@ -206,5 +206,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reducedFlashes => 'کم چمک';
 
   @override
+  String get anonymousStats => 'گمنام اعداد و شمار';
+
+  @override
   String get paletteHoliday => 'تہوار';
 }

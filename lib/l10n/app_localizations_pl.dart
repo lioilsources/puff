@@ -208,5 +208,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get reducedFlashes => 'MNIEJ BŁYSKÓW';
 
   @override
+  String get anonymousStats => 'ANONIMOWE STATYSTYKI';
+
+  @override
   String get paletteHoliday => 'Świąteczna';
 }
