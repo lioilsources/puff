@@ -210,4 +210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Holiday';
+
+  @override
+  String get rateApp => 'Rate the app';
 }

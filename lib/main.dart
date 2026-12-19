@@ -6,15 +6,14 @@ import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:in_app_review/in_app_review.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app/deep_link.dart';
 import 'app/game_center.dart';
 import 'app/overlays.dart';
 import 'app/remote_config.dart';
-import 'app/review_policy.dart';
+import 'app/review_moments.dart';
 import 'app/settings.dart';
 import 'app/telemetry.dart';
 import 'l10n/resolve_locale.dart';
@@ -55,6 +54,14 @@ Future<void> main() async {
     hadDataBefore: () => settings.session > 1,
     pauseProps: () => {'runs': telemetry.runs},
     launchedAt: launchedAt,
+  ));
+  // Review prompt rules (ol1n_liveops), state in the same preferences.
+  await Ol1nLiveOps.init(LiveOpsConfig(
+    app: kTelemetryApp,
+    appVersion: kAppVersion,
+    appStoreId: '6808586613',
+    store: PrefsTelemetryStore(settings.prefs),
+    meter: Telemetry.track,
   ));
   // Before the game reads the palette: a seasonal one may be selected.
   final remote = RemoteConfigLoader(settings.prefs);
@@ -107,7 +114,6 @@ class _PuffAppState extends State<PuffApp> {
   final _links = AppLinks();
   StreamSubscription<Uri>? _linkSub;
   StreamSubscription<GameActivity>? _activitySub;
-  static const _review = ReviewPolicy();
   static const _rules = AchievementRules(
     comboStep: Tuning.comboStep,
     paletteCount: 6,
@@ -193,39 +199,16 @@ class _PuffAppState extends State<PuffApp> {
       await s.saveAchievements();
     }
 
-    _maybeAskForReview(best: best, comboX4: run.bestCombo >= _rules.comboForX4);
+    if (!PuffGame.demoMode) {
+      // Every finished run counts; only one that went well may ask.
+      Ol1nLiveOps.coreAction('round_finished');
+      if (best) {
+        reviewHappyMoment('new_best');
+      } else if (run.bestCombo >= _rules.comboForX4) {
+        reviewHappyMoment('combo_x4');
+      }
+    }
     return best;
-  }
-
-  Future<void> _maybeAskForReview({required bool best, required bool comboX4}) async {
-    if (PuffGame.demoMode) {
-      return;
-    }
-    final s = widget.settings;
-    try {
-      final version = (await PackageInfo.fromPlatform()).version;
-      if (!_review.shouldAsk(
-        appVersion: version,
-        lastAskedVersion: s.lastReviewVersion,
-        session: s.session,
-        newBest: best,
-        comboX4: comboX4,
-      )) {
-        return;
-      }
-      final review = InAppReview.instance;
-      if (!await review.isAvailable()) {
-        return;
-      }
-      await s.markReviewAsked(version);
-      // Let the game-over screen land first.
-      await Future<void>.delayed(const Duration(milliseconds: 1400));
-      if (game.phase == GamePhase.gameOver) {
-        await review.requestReview();
-      }
-    } catch (error) {
-      debugPrint('Puff: review prompt failed: $error');
-    }
   }
 
   void _onRemoteConfig() {

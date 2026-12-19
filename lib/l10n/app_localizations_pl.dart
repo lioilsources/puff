@@ -212,4 +212,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Świąteczna';
+
+  @override
+  String get rateApp => 'Oceń aplikację';
 }

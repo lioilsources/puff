@@ -209,4 +209,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'ホリデー';
+
+  @override
+  String get rateApp => 'アプリを評価';
 }

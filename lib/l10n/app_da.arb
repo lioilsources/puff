@@ -59,5 +59,6 @@
   "shareText": "Min nye rekord i Puff: {score}. Kan du slå den? {link}",
   "reducedFlashes": "FÆRRE BLIK",
   "anonymousStats": "ANONYM STATISTIK",
-  "paletteHoliday": "Højtid"
+  "paletteHoliday": "Højtid",
+  "rateApp": "Bedøm appen"
 }

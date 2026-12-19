@@ -210,4 +210,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Juhla';
+
+  @override
+  String get rateApp => 'Arvioi sovellus';
 }

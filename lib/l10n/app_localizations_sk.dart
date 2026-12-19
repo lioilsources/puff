@@ -211,4 +211,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Sviatočná';
+
+  @override
+  String get rateApp => 'Ohodnotiť aplikáciu';
 }

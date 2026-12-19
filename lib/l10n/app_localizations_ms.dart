@@ -210,4 +210,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Perayaan';
+
+  @override
+  String get rateApp => 'Nilaikan aplikasi';
 }

@@ -209,4 +209,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Yılbaşı';
+
+  @override
+  String get rateApp => 'Uygulamayı değerlendir';
 }

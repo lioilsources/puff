@@ -212,4 +212,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'الأعياد';
+
+  @override
+  String get rateApp => 'قيّم التطبيق';
 }

@@ -210,4 +210,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Ünnepi';
+
+  @override
+  String get rateApp => 'Értékeld az appot';
 }

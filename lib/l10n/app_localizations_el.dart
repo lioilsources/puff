@@ -210,4 +210,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Γιορτινή';
+
+  @override
+  String get rateApp => 'Βαθμολογήστε την εφαρμογή';
 }

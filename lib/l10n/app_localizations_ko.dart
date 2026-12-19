@@ -209,4 +209,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paletteHoliday => '홀리데이';
+
+  @override
+  String get rateApp => '앱 평가하기';
 }

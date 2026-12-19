@@ -59,5 +59,6 @@
   "shareText": "我在 Puff 的新纪录：{score}。你能超过吗？{link}",
   "reducedFlashes": "减少闪烁",
   "anonymousStats": "匿名统计",
-  "paletteHoliday": "节日"
+  "paletteHoliday": "节日",
+  "rateApp": "给应用评分"
 }

@@ -210,4 +210,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Høytid';
+
+  @override
+  String get rateApp => 'Vurder appen';
 }

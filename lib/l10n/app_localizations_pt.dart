@@ -210,6 +210,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Festas';
+
+  @override
+  String get rateApp => 'Avaliar o app';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -418,6 +421,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get paletteHoliday => 'Festas';
+
+  @override
+  String get rateApp => 'Avaliar o app';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -626,4 +632,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get paletteHoliday => 'Festiva';
+
+  @override
+  String get rateApp => 'Avaliar a app';
 }

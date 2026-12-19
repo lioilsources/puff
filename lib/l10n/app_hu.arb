@@ -59,5 +59,6 @@
   "shareText": "Új rekordom a Puffban: {score}. Meg tudod verni? {link}",
   "reducedFlashes": "KEVESEBB VILLANÁS",
   "anonymousStats": "NÉVTELEN STATISZTIKA",
-  "paletteHoliday": "Ünnepi"
+  "paletteHoliday": "Ünnepi",
+  "rateApp": "Értékeld az appot"
 }

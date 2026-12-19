@@ -210,4 +210,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'ਤਿਉਹਾਰ';
+
+  @override
+  String get rateApp => 'ਐਪ ਨੂੰ ਰੇਟ ਕਰੋ';
 }
