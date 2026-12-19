@@ -540,6 +540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Holiday'**
   String get paletteHoliday;
+
+  /// Settings row that opens the app page in the App Store or Google Play to rate it
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the app'**
+  String get rateApp;
 }
 
 class _AppLocalizationsDelegate

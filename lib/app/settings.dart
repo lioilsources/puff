@@ -33,9 +33,6 @@ class PuffSettings extends ChangeNotifier {
   /// Launches so far, this one included.
   int session = 0;
 
-  /// App version that last asked for a rating.
-  String? lastReviewVersion;
-
   /// Best score per weekly challenge, keyed by [WeeklyChallenge.id].
   final Map<String, int> weeklyBests = {};
 
@@ -61,7 +58,6 @@ class PuffSettings extends ChangeNotifier {
     s.reducedFlashes = prefs.getBool('reducedFlashes') ?? false;
     s.session = (prefs.getInt('session') ?? 0) + 1;
     await prefs.setInt('session', s.session);
-    s.lastReviewVersion = prefs.getString('lastReviewVersion');
     final weekly = prefs.getString('weeklyBest');
     if (weekly != null) {
       // Only the current week matters; one entry is kept.
@@ -155,11 +151,6 @@ class PuffSettings extends ChangeNotifier {
   Future<void> markReported(Iterable<String> ids) async {
     reportedAchievements.addAll(ids);
     await _prefs.setStringList('reportedAchievements', reportedAchievements.toList());
-  }
-
-  Future<void> markReviewAsked(String version) async {
-    lastReviewVersion = version;
-    await _prefs.setString('lastReviewVersion', version);
   }
 
   /// Returns true when [score] is a new best for [env].

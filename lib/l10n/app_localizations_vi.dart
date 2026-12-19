@@ -210,4 +210,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Lễ hội';
+
+  @override
+  String get rateApp => 'Đánh giá ứng dụng';
 }

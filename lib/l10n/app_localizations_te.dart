@@ -210,4 +210,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'పండుగ';
+
+  @override
+  String get rateApp => 'యాప్‌ను రేట్ చేయండి';
 }

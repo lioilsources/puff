@@ -210,4 +210,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Liburan';
+
+  @override
+  String get rateApp => 'Beri nilai aplikasi';
 }

@@ -211,4 +211,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Праздники';
+
+  @override
+  String get rateApp => 'Оценить приложение';
 }

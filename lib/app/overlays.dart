@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../game/fx/post_process.dart';
@@ -503,6 +504,16 @@ class SettingsOverlay extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
+              // Opens the store page, never the native review dialog.
+              NeonButton(
+                label: l10n.rateApp,
+                color: p.accent,
+                onTap: () {
+                  game.audio.click();
+                  Ol1nLiveOps.review.openStorePage();
+                },
+              ),
+              const SizedBox(height: 12),
               NeonButton(
                 label: l10n.back,
                 color: p.primary,

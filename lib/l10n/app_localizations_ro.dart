@@ -211,4 +211,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Sărbători';
+
+  @override
+  String get rateApp => 'Evaluează aplicația';
 }

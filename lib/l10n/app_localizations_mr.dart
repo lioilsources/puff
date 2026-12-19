@@ -210,4 +210,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'सणासुदीचा';
+
+  @override
+  String get rateApp => 'ॲपला रेटिंग द्या';
 }

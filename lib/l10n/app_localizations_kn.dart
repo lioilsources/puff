@@ -210,4 +210,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'ಹಬ್ಬ';
+
+  @override
+  String get rateApp => 'ಆ್ಯಪ್ ಅನ್ನು ರೇಟ್ ಮಾಡಿ';
 }

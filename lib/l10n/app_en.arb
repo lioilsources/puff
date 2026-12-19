@@ -186,5 +186,9 @@
   "paletteHoliday": "Holiday",
   "@paletteHoliday": {
     "description": "Seasonal palette offered in December."
+  },
+  "rateApp": "Rate the app",
+  "@rateApp": {
+    "description": "Settings row that opens the app page in the App Store or Google Play to rate it"
   }
 }

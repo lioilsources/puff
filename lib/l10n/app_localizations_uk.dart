@@ -212,4 +212,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Святкова';
+
+  @override
+  String get rateApp => 'Оцінити застосунок';
 }

@@ -59,5 +59,6 @@
   "shareText": "Puff में मेरा नया सर्वश्रेष्ठ स्कोर: {score}। क्या आप हरा सकते हैं? {link}",
   "reducedFlashes": "कम चमक",
   "anonymousStats": "गुमनाम आँकड़े",
-  "paletteHoliday": "त्योहार"
+  "paletteHoliday": "त्योहार",
+  "rateApp": "ऐप को रेटिंग दें"
 }

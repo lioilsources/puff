@@ -211,4 +211,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Svátky';
+
+  @override
+  String get rateApp => 'Ohodnotit appku';
 }

@@ -209,6 +209,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paletteHoliday => '节日';
+
+  @override
+  String get rateApp => '给应用评分';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -417,6 +420,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get paletteHoliday => '节日';
+
+  @override
+  String get rateApp => '给应用评分';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -624,4 +630,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get paletteHoliday => '節日';
+
+  @override
+  String get rateApp => '為應用程式評分';
 }

@@ -59,5 +59,6 @@
   "shareText": "Puff'ta yeni rekorum: {score}. Geçebilir misin? {link}",
   "reducedFlashes": "AZ PARLAMA",
   "anonymousStats": "ANONİM İSTATİSTİK",
-  "paletteHoliday": "Yılbaşı"
+  "paletteHoliday": "Yılbaşı",
+  "rateApp": "Uygulamayı değerlendir"
 }

@@ -109,6 +109,11 @@ Cold start, or a new session after more than 30 minutes in the background.
 | `start` | enum | `cold`, `resume` |
 | `session_band_first` | bool | the first session of this install in its `session_band` |
 | `days_band_first` | bool | the first session of this install in its `days_band` |
+| `day_first` | bool | the first `app_open` on this device in its local calendar day (DAU) |
+| `week_first` | bool | the first `app_open` on this device in its Monday-based week (WAU) |
+| `month_first` | bool | the first `app_open` on this device in its calendar month (MAU) |
+| `install_week` | int | optional, only with `day_first: true`; the Monday-based week of the first measured launch |
+| `day_index` | int | optional, only with `day_first: true`; days since the first measured launch, capped at 400 |
 | `campaign` | campaign | optional; QR campaign of a new install, `^[a-z0-9-]{1,24}$` (not sent by Puff yet) |
 
 ### `screen_view`
@@ -215,6 +220,36 @@ how often they give up.*
 | `cause` | enum | what ended a `death`: `core` (the core lost its last hit point), `escape` (too many shapes escaped, unused lose rule); `none` otherwise |
 | `score` | int | final score |
 | `combo` | int | best combo of the run |
+
+### `core_action`
+
+The app's main action succeeded. Sent by `ol1n_liveops` (`Ol1nLiveOps.coreAction`); it also feeds the review prompt rules. Answers: how often the main action succeeds.
+
+| Property | Type | Values |
+|---|---|---|
+| `action` | enum | `round_finished` |
+
+### `paywall_view`
+
+Part of the shared LiveOps vocabulary; never sent by Puff, which has no purchases. No properties.
+
+| Property | Type | Values |
+|---|---|---|
+
+### `review_requested`
+
+`ol1n_liveops` asked the system for the native review dialog after a happy moment (its shared rules: enough active days and main actions, no recent error, at most 3 a year). The store decides whether the dialog really shows. Answers: how many prompts each moment produces.
+
+| Property | Type | Values |
+|---|---|---|
+| `moment` | enum | `new_best`, `combo_x4` |
+
+### `store_review_link`
+
+"Rate the app" was tapped in settings; it opens the store page, never the dialog. Sent by `ol1n_liveops`. No properties.
+
+| Property | Type | Values |
+|---|---|---|
 
 ## Reading the data
 

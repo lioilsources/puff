@@ -59,5 +59,6 @@
   "shareText": "Môj nový rekord v Puff: {score}. Prekonáš ho? {link}",
   "reducedFlashes": "MENEJ BLESKOV",
   "anonymousStats": "ANONYMNÉ ŠTATISTIKY",
-  "paletteHoliday": "Sviatočná"
+  "paletteHoliday": "Sviatočná",
+  "rateApp": "Ohodnotiť aplikáciu"
 }

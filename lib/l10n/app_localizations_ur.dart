@@ -210,4 +210,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'تہوار';
+
+  @override
+  String get rateApp => 'ایپ کی درجہ بندی کریں';
 }

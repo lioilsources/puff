@@ -59,5 +59,6 @@
   "shareText": "Mój nowy rekord w Puff: {score}. Pobijesz go? {link}",
   "reducedFlashes": "MNIEJ BŁYSKÓW",
   "anonymousStats": "ANONIMOWE STATYSTYKI",
-  "paletteHoliday": "Świąteczna"
+  "paletteHoliday": "Świąteczna",
+  "rateApp": "Oceń aplikację"
 }

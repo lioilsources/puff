@@ -210,4 +210,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'விழாக்காலம்';
+
+  @override
+  String get rateApp => 'ஆப்பை மதிப்பிடுங்கள்';
 }

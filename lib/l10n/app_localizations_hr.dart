@@ -211,4 +211,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'Blagdanska';
+
+  @override
+  String get rateApp => 'Ocijeni aplikaciju';
 }

@@ -211,4 +211,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get paletteHoliday => 'חג';
+
+  @override
+  String get rateApp => 'דרגו את האפליקציה';
 }

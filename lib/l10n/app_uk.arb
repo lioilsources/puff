@@ -59,5 +59,6 @@
   "shareText": "Мій новий рекорд у Puff: {score}. Зможеш побити? {link}",
   "reducedFlashes": "МЕНШЕ СПАЛАХІВ",
   "anonymousStats": "АНОНІМНА СТАТИСТИКА",
-  "paletteHoliday": "Святкова"
+  "paletteHoliday": "Святкова",
+  "rateApp": "Оцінити застосунок"
 }
