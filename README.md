@@ -13,6 +13,7 @@ dart pub get --offline        # or plain `flutter pub get` if pub.dev is fast fo
 flutter run --no-pub -d <ios-device-or-simulator>
 flutter run --no-pub --dart-define=PUFF_DEMO=true   # scripted touches for screenshots
 flutter test --no-pub
+GAME_BOT_RUNS=500 flutter test --no-pub test/game_bot_test.dart   # long run of the game robot; GAME_BOT_SEED=7 replays one
 dart tool/gen_sfx.dart        # regenerate the synthesized SFX
 ```
 
