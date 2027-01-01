@@ -200,8 +200,8 @@ GitHub Pages posílá gzip, takže na Pages bude Babylon stahovat zhruba čtvrti
     studnou stahuje, aby bylo poznat, kam tělesa padají.
 12. **Kolos a salvy bez zlatých vektorů:** Dart `Spawner` je Flame komponenta nad `PuffGame`, dump ho nespustí bez
     přepsání appky. TS kopíruje pořadí náhodných tahů řádek po řádku a hlídají ho unit testy (`test/fx.test.ts`).
-    Konstanty jdou z dumpu. Počet živých těl se jako v Dartu (Flame přidá těla až v dalším ticku) v rámci jednoho
-    kroku nezvyšuje.
+    Konstanty jdou z dumpu. Počet živých těl se v rámci jednoho kroku nezvyšuje; appka těla na cestě počítá
+    (`PuffGame.bodyCount`), takže web smí strop `maxBodies` o pár těl přelézt, appka ne.
 13. **Kamera a dotyk:** shake posouvá, natáčí a oddaluje kameru jako Flame viewfinder; dotyk se ale přepočítává
     bez shaku (Flame `globalToLocal` ho započítá), takže oblak se při otřesu necuká. Rozdíl je nejvýš 0,35 m.
 14. **Vzdálené palety:** sezónu ze vzdáleného configu web zapne, vypne nebo posune, ale paletu, kterou config definuje

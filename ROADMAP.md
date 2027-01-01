@@ -375,6 +375,8 @@ Nic z toho nevyžaduje design, všechno zvedá dosah dnešní hry.
 - Android: Play Games Services žebříčky (parita s iOS).
 - Featuring nominace pro 1.1 (s Sestupem) podaná s předstihem.
 - Sloučit `Prompts/PUFF_MONETIZATION.md` do masteru.
+- Herní robot (`test/game_bot_test.dart`): náhodné dotyky, pauzy a restarty při každém PR, každý běh dvakrát.
+  Hotovo; dlouhý běh zapne `GAME_BOT_RUNS`.
 
 **Výstup:** 1.0.x, první retenční čísla (D1/D7), press kit, klip.
 

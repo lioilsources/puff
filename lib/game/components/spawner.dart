@@ -124,7 +124,7 @@ class Spawner extends Component with HasGameReference<PuffGame> {
   }
 
   void spawnOne({int? edge}) {
-    if (game.shapes.length >= Tuning.maxBodies) {
+    if (game.bodyCount >= Tuning.maxBodies) {
       return;
     }
     final heat = game.heat;
@@ -158,7 +158,7 @@ class Spawner extends Component with HasGameReference<PuffGame> {
         Tuning.metalChanceOver,
       ),
     );
-    game.world.add(
+    game.addShape(
       ShapeBody(
         spec: spec,
         position: position,
@@ -189,7 +189,7 @@ class Spawner extends Component with HasGameReference<PuffGame> {
           random.nextDouble() * (Tuning.kolosSpeedMax - Tuning.kolosSpeedMin),
       (margin + Tuning.kolosReach) * env.linearDamping,
     );
-    game.world.add(
+    game.addShape(
       ShapeBody(
         spec: ShapeSpec(
           kind: ShapeKind.poly,

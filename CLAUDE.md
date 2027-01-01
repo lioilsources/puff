@@ -8,6 +8,7 @@ Minimalistická neonová fyzikální hračka (Flutter + Flame + Forge2D, fragmen
 flutter pub get
 flutter analyze --no-fatal-infos   # gate (CI)
 flutter test                       # gate (CI)
+GAME_BOT_RUNS=500 flutter test test/game_bot_test.dart   # dlouhý běh herního robota; GAME_BOT_SEED=7 zopakuje jeden
 flutter run -d <device>
 flutter run --dart-define=PUFF_DEMO=true   # skriptované dotyky pro screenshoty
 dart tool/gen_sfx.dart             # přegenerovat syntetizované SFX

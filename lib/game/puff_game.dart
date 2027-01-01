@@ -79,7 +79,8 @@ class PuffGame extends Forge2DGame {
     this.musicEnabled = true,
     this.debugOverlayEnabled = false,
     this.onRunFinished,
-    int? seed,
+    this.headless = false,
+    this.seed,
   }) : palette = palette ?? Palette.cyberpunk,
        environment = environment ?? Environment.vacuum,
        _initialModifier = modifier ?? ModifierSpec.pressure,
@@ -100,6 +101,15 @@ class PuffGame extends Forge2DGame {
   /// Called with the final score when a run ends; returns true if it was a
   /// new best (shown on the game-over screen).
   final Future<bool> Function(PuffGame game, int score)? onRunFinished;
+
+  /// No shaders and no audio engines, for the game robot
+  /// (`test/game_bot_test.dart`). The rules and the physics stay the same.
+  final bool headless;
+
+  /// Fixes [random] and [spawnRandom] for the life of the game, so the same
+  /// inputs replay the same runs. The app leaves it null.
+  final int? seed;
+
   /// Physics, fracture and effects.
   final SeededRandom random;
 
@@ -172,6 +182,14 @@ class PuffGame extends Forge2DGame {
 
   /// Live shapes, maintained by [ShapeBody] mount/remove.
   final Set<ShapeBody> shapes = {};
+
+  /// Shapes on their way: Flame mounts an added component only at the start
+  /// of the next update.
+  final Set<ShapeBody> _arriving = {};
+
+  /// Live shapes plus the ones on their way, for [Tuning.maxBodies].
+  int get bodyCount => shapes.length + _arriving.length;
+
   int coreHp = Tuning.coreHp;
   int escapes = 0;
   double elapsed = 0;
@@ -271,7 +289,7 @@ class PuffGame extends Forge2DGame {
     camera.viewfinder.position = Vector2.zero();
     camera.viewfinder.anchor = Anchor.center;
 
-    shaders = await Shaders.load();
+    shaders = headless ? null : await Shaders.load();
 
     touch = TouchController(
       onDown: _startCharge,
@@ -344,6 +362,10 @@ class PuffGame extends Forge2DGame {
   @override
   void update(double dt) {
     final clamped = math.min(dt, Tuning.maxDt);
+    if (phase == GamePhase.paused) {
+      _updatePaused(clamped);
+      return;
+    }
     super.update(clamped);
     if (isPlaying) {
       elapsed += clamped;
@@ -354,6 +376,19 @@ class PuffGame extends Forge2DGame {
     camera.viewfinder.position = shake.offset;
     camera.viewfinder.angle = shake.angle;
     camera.viewfinder.zoom = shake.zoom;
+  }
+
+  /// The world stands still, physics, forces and effects alike. Updating them
+  /// with a zero step instead would let the forces pile up for the first
+  /// frame after the pause. Only what the pause screen needs goes on: the
+  /// removed cloud leaves the tree, the next track is announced.
+  void _updatePaused(double dt) {
+    processLifecycleEvents();
+    for (final component in [hud, audio, jukebox, ?_debugOverlay]) {
+      if (component.isMounted) {
+        component.updateTree(dt);
+      }
+    }
   }
 
   // ---- Input (canvas coordinates, forwarded by TouchLayer) -----------------
@@ -456,7 +491,20 @@ class PuffGame extends Forge2DGame {
 
   // ---- World events --------------------------------------------------------
 
-  void registerShape(ShapeBody shape) => shapes.add(shape);
+  /// The only way to put a shape into the world, so that [bodyCount] holds.
+  void addShape(ShapeBody shape) {
+    _arriving.add(shape);
+    world.add(shape);
+  }
+
+  void registerShape(ShapeBody shape) {
+    if (_arriving.remove(shape)) {
+      shapes.add(shape);
+    } else {
+      // Its run was cleared while it was on its way.
+      shape.removeFromParent();
+    }
+  }
 
   void unregisterShape(ShapeBody shape) => shapes.remove(shape);
 
@@ -539,7 +587,9 @@ class PuffGame extends Forge2DGame {
       spawnRandom.reseed(challenge.seed);
     } else {
       _restoreFreeSetup();
-      spawnRandom.shuffle();
+      if (seed == null) {
+        spawnRandom.shuffle();
+      }
     }
     weekly = challenge;
     _clearRun();
@@ -628,6 +678,7 @@ class PuffGame extends Forge2DGame {
     for (final shape in shapes.toList()) {
       shape.removeFromParent();
     }
+    _arriving.clear();
     cloud?.removeFromParent();
     cloud = null;
     score.reset();

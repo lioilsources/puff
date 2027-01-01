@@ -61,9 +61,11 @@ class FractureSystem extends Component with HasGameReference<PuffGame> {
     final velocity = body.linearVelocity.clone();
     final angularVelocity = body.angularVelocity;
     shape.removeFromParent();
-    game.score.onFracture();
+    if (game.isPlaying) {
+      game.score.onFracture();
+    }
 
-    var budget = Tuning.maxBodies - game.shapes.length;
+    var budget = Tuning.maxBodies - game.bodyCount;
     final dust = <Vector2>[];
     for (final fragment in result.fragments) {
       final worldOffset = rotateVector(fragment.offset, angle);
@@ -82,7 +84,7 @@ class FractureSystem extends Component with HasGameReference<PuffGame> {
         continue;
       }
       budget--;
-      game.world.add(
+      game.addShape(
         ShapeBody(
           spec: fragment.spec,
           position: childPosition,
