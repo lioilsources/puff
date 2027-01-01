@@ -66,6 +66,9 @@ class JukeboxSystem extends Component with HasGameReference<PuffGame> {
   @override
   Future<void> onLoad() async {
     game.phaseListeners.add(onPhase);
+    if (game.headless) {
+      return;
+    }
     try {
       final engine = SoLoud.instance;
       if (!engine.isInitialized) {

@@ -69,7 +69,10 @@ class Detonator {
         continue;
       }
       target.applyBlastImpulse(result.impulse, result.angularImpulse);
-      game.score.onImpulse(result.magnitude);
+      // A delayed blast may go off after the run has ended.
+      if (game.isPlaying) {
+        game.score.onImpulse(result.magnitude);
+      }
       if (result.magnitude > target.spec.breakThreshold && target.spec.canFracture) {
         target.pendingFracture = result.impulse;
       }

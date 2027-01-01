@@ -62,6 +62,9 @@ class AudioSystem extends Component with HasGameReference<PuffGame> {
     game.fractureListeners.add(onFracture);
     game.arcListeners.add(onArc);
     game.phaseListeners.add(onPhase);
+    if (game.headless) {
+      return;
+    }
     try {
       await FlameAudio.audioCache.loadAll(_files);
       for (final f in ['fracture_1.wav', 'fracture_2.wav', 'fracture_3.wav']) {
