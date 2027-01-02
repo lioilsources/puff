@@ -12,7 +12,7 @@ import '../l10n/app_localizations.dart';
 
 /// The app version this build reports; `test/telemetry_test.dart` keeps it
 /// equal to `version:` in `pubspec.yaml`.
-const kAppVersion = '1.3.0';
+const kAppVersion = '1.4.0';
 
 /// Id of the app in StoreMetrics `apps.yaml`.
 const kTelemetryApp = 'puff';
